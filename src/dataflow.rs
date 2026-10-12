@@ -5,11 +5,13 @@ use pyo3::types::PyDict;
 use crate::errors::PythonException;
 use crate::recovery::StepId;
 
-pub(crate) struct Dataflow(PyObject);
+pub(crate) struct Dataflow(Py<PyAny>);
 
 /// Do some eager type checking.
-impl<'py> FromPyObject<'py> for Dataflow {
-    fn extract_bound(ob: &Bound<'py, PyAny>) -> PyResult<Self> {
+impl<'py> FromPyObject<'_, 'py> for Dataflow {
+    type Error = PyErr;
+
+    fn extract(ob: Borrowed<'_, 'py, PyAny>) -> Result<Self, Self::Error> {
         let py = ob.py();
         let abc = py.import("bytewax.dataflow")?.getattr("Dataflow")?;
         if !ob.is_instance(&abc)? {
@@ -17,7 +19,7 @@ impl<'py> FromPyObject<'py> for Dataflow {
                 "dataflow must subclass `bytewax.dataflow.Dataflow`",
             ))
         } else {
-            Ok(Self(ob.clone().unbind()))
+            Ok(Self(ob.to_owned().unbind()))
         }
     }
 }
@@ -41,11 +43,13 @@ impl Dataflow {
     }
 }
 
-pub(crate) struct Operator(PyObject);
+pub(crate) struct Operator(Py<PyAny>);
 
 /// Do some eager type checking.
-impl<'py> FromPyObject<'py> for Operator {
-    fn extract_bound(ob: &Bound<'py, PyAny>) -> PyResult<Self> {
+impl<'py> FromPyObject<'_, 'py> for Operator {
+    type Error = PyErr;
+
+    fn extract(ob: Borrowed<'_, 'py, PyAny>) -> Result<Self, Self::Error> {
         let py = ob.py();
         let abc = py.import("bytewax.dataflow")?.getattr("Operator")?;
         if !ob.is_instance(&abc)? {
@@ -53,7 +57,7 @@ impl<'py> FromPyObject<'py> for Operator {
                 "operator must subclass `bytewax.dataflow.Operator`",
             ))
         } else {
-            Ok(Self(ob.clone().unbind()))
+            Ok(Self(ob.to_owned().unbind()))
         }
     }
 }
@@ -61,14 +65,16 @@ impl<'py> FromPyObject<'py> for Operator {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) struct StreamId(String);
 
-impl<'py> FromPyObject<'py> for StreamId {
-    fn extract_bound(ob: &Bound<'py, PyAny>) -> PyResult<Self> {
+impl<'py> FromPyObject<'_, 'py> for StreamId {
+    type Error = PyErr;
+
+    fn extract(ob: Borrowed<'_, 'py, PyAny>) -> Result<Self, Self::Error> {
         Ok(Self(ob.extract()?))
     }
 }
 
 impl Operator {
-    pub(crate) fn get_arg(&self, py: Python, attr_name: &str) -> PyResult<PyObject> {
+    pub(crate) fn get_arg(&self, py: Python, attr_name: &str) -> PyResult<Py<PyAny>> {
         self.0.getattr(py, attr_name)
     }
 
@@ -109,7 +115,7 @@ impl Operator {
             .getattr(port_name)
             .reraise_with(|| format!("operator did not have MultiPort {port_name:?}"))?
             .getattr("stream_ids")?;
-        let stream_ids = binding.downcast::<PyDict>()?;
+        let stream_ids = binding.cast::<PyDict>()?;
         stream_ids.values().extract()
     }
 }

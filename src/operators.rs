@@ -63,7 +63,7 @@ where
                 let mut trues_handle = trues_output.activate();
                 let mut falses_handle = falses_output.activate();
 
-                Python::with_gil(|py| {
+                Python::attach(|py| {
                     self_handle.for_each(|time, data| {
                         data.swap(&mut inbuf);
                         let mut trues_session = trues_handle.session(&time);
@@ -102,7 +102,7 @@ where
 fn next_batch(
     outbuf: &mut Vec<TdPyAny>,
     mapper: &Bound<'_, PyAny>,
-    in_batch: Vec<PyObject>,
+    in_batch: Vec<Py<PyAny>>,
 ) -> PyResult<()> {
     let res = mapper.call1((in_batch,)).reraise("error calling mapper")?;
     let iter = res.try_iter().reraise_with(|| {
@@ -195,9 +195,9 @@ where
                                 item_inp_count.add(batch.len() as u64, &labels);
                                 let mut downstream_session = downstream_handle.session(cap);
 
-                                unwrap_any!(Python::with_gil(|py| -> PyResult<()> {
+                                unwrap_any!(Python::attach(|py| -> PyResult<()> {
                                     let batch: Vec<_> =
-                                        batch.into_iter().map(PyObject::from).collect();
+                                        batch.into_iter().map(Py::<PyAny>::from).collect();
                                     let mapper = mapper.bind(py);
 
                                     with_timer!(
@@ -281,7 +281,7 @@ where
                                     downstream_handle.session(downstream_cap);
                                 let mut clock_session = clock_handle.session(clock_cap);
 
-                                unwrap_any!(Python::with_gil(|py| -> PyResult<()> {
+                                unwrap_any!(Python::attach(|py| -> PyResult<()> {
                                     let inspector = inspector.bind(py);
 
                                     for item in items.iter() {
@@ -383,15 +383,15 @@ where
             move |_frontiers| {
                 let mut downstream_handle = downstream_output.activate();
 
-                Python::with_gil(|py| {
+                Python::attach(|py| {
                     self_handle.for_each(|time, data| {
                         data.swap(&mut inbuf);
                         let mut downstream_session = downstream_handle.session(&time);
                         unwrap_any!(|| -> PyResult<()> {
                             for item in inbuf.drain(..) {
-                                let item = PyObject::from(item);
+                                let item = Py::<PyAny>::from(item);
                                 let (key, value) = item
-                                    .extract::<(Bound<'_, PyAny>, PyObject)>(py)
+                                    .extract::<(Bound<'_, PyAny>, Py<PyAny>)>(py)
                                     .raise_with::<PyTypeError>(|| {
                                         format!("step {for_step_id} requires `(key, value)` 2-tuple from upstream for routing; got a `{}` instead",
                                             unwrap_any!(item.bind(py).get_type().qualname()),
@@ -428,10 +428,10 @@ where
 {
     fn wrap_key(&self) -> Stream<S, TdPyAny> {
         self.map(move |(key, value)| {
-            let value = PyObject::from(value);
+            let value = Py::<PyAny>::from(value);
 
-            let item: PyObject =
-                Python::with_gil(|py| (key, value).into_pyobject(py).unwrap().unbind().into());
+            let item: Py<PyAny> =
+                Python::attach(|py| (key, value).into_pyobject(py).unwrap().unbind().into());
 
             TdPyAny::from(item)
         })
@@ -452,11 +452,13 @@ where
     ) -> PyResult<(Stream<S, TdPyAny>, Stream<S, Snapshot>)>;
 }
 
-struct StatefulBatchLogic(PyObject);
+struct StatefulBatchLogic(Py<PyAny>);
 
 /// Do some eager type checking.
-impl<'py> FromPyObject<'py> for StatefulBatchLogic {
-    fn extract_bound(ob: &Bound<'py, PyAny>) -> PyResult<Self> {
+impl<'py> FromPyObject<'_, 'py> for StatefulBatchLogic {
+    type Error = PyErr;
+
+    fn extract(ob: Borrowed<'_, 'py, PyAny>) -> Result<Self, Self::Error> {
         let py = ob.py();
         let abc = py
             .import("bytewax.operators")?
@@ -466,7 +468,7 @@ impl<'py> FromPyObject<'py> for StatefulBatchLogic {
                 "logic must subclass `bytewax.operators.StatefulBatchLogic`",
             ))
         } else {
-            Ok(Self(ob.clone().unbind()))
+            Ok(Self(ob.to_owned().unbind()))
         }
     }
 }
@@ -476,8 +478,10 @@ enum IsComplete {
     Discard,
 }
 
-impl<'py> FromPyObject<'py> for IsComplete {
-    fn extract_bound(ob: &Bound<'py, PyAny>) -> PyResult<Self> {
+impl<'py> FromPyObject<'_, 'py> for IsComplete {
+    type Error = PyErr;
+
+    fn extract(ob: Borrowed<'_, 'py, PyAny>) -> Result<Self, Self::Error> {
         if ob.extract::<bool>().reraise_with(|| {
             format!(
                 "`is_complete` was not a `bool`; got a `{}` instead",
@@ -492,7 +496,7 @@ impl<'py> FromPyObject<'py> for IsComplete {
 }
 
 impl StatefulBatchLogic {
-    fn extract_ret(res: Bound<'_, PyAny>) -> PyResult<(Vec<PyObject>, IsComplete)> {
+    fn extract_ret(res: Bound<'_, PyAny>) -> PyResult<(Vec<Py<PyAny>>, IsComplete)> {
         let (iter, is_complete) = res
             .extract::<(Bound<'_, PyAny>, Bound<'_, PyAny>)>()
             .reraise_with(|| {
@@ -515,8 +519,8 @@ impl StatefulBatchLogic {
     fn on_batch<'py>(
         &'py self,
         py: Python<'py>,
-        items: Vec<PyObject>,
-    ) -> PyResult<(Vec<PyObject>, IsComplete)> {
+        items: Vec<Py<PyAny>>,
+    ) -> PyResult<(Vec<Py<PyAny>>, IsComplete)> {
         let res = self
             .0
             .bind(py)
@@ -524,19 +528,19 @@ impl StatefulBatchLogic {
         Self::extract_ret(res).reraise("error extracting `(emit, is_complete)`")
     }
 
-    fn on_notify<'py>(&'py self, py: Python<'py>) -> PyResult<(Vec<PyObject>, IsComplete)> {
+    fn on_notify<'py>(&'py self, py: Python<'py>) -> PyResult<(Vec<Py<PyAny>>, IsComplete)> {
         let res = self.0.bind(py).call_method0(intern!(py, "on_notify"))?;
         Self::extract_ret(res).reraise("error extracting `(emit, is_complete)`")
     }
 
-    fn on_eof<'py>(&'py self, py: Python<'py>) -> PyResult<(Vec<PyObject>, IsComplete)> {
+    fn on_eof<'py>(&'py self, py: Python<'py>) -> PyResult<(Vec<Py<PyAny>>, IsComplete)> {
         let res = self.0.bind(py).call_method0("on_eof")?;
         Self::extract_ret(res).reraise("error extracting `(emit, is_complete)`")
     }
 
     fn notify_at(&self, py: Python) -> PyResult<Option<DateTime<Utc>>> {
         let res = self.0.bind(py).call_method0(intern!(py, "notify_at"))?;
-        res.extract().reraise_with(|| {
+        res.extract::<Option<DateTime<Utc>>>().reraise_with(|| {
             format!(
                 "did not return a `datetime`; got a `{}` instead",
                 unwrap_any!(res.get_type().qualname())
@@ -544,7 +548,7 @@ impl StatefulBatchLogic {
         })
     }
 
-    fn snapshot(&self, py: Python) -> PyResult<PyObject> {
+    fn snapshot(&self, py: Python) -> PyResult<Py<PyAny>> {
         self.0.call_method0(py, intern!(py, "snapshot"))
     }
 }
@@ -758,13 +762,13 @@ where
                             if let Some(items) = inbuf.remove(&epoch) {
                                 item_inp_count.add(items.len() as u64, &labels);
 
-                                let mut keyed_items: BTreeMap<StateKey, Vec<PyObject>> = BTreeMap::new();
+                                let mut keyed_items: BTreeMap<StateKey, Vec<Py<PyAny>>> = BTreeMap::new();
                                 for (worker, (key, value)) in items {
                                     assert!(worker == this_worker);
-                                    keyed_items.entry(key).or_default().push(PyObject::from(value));
+                                    keyed_items.entry(key).or_default().push(Py::<PyAny>::from(value));
                                 }
 
-                                unwrap_any!(Python::with_gil(|py| -> PyResult<()> {
+                                unwrap_any!(Python::attach(|py| -> PyResult<()> {
                                     let builder = builder.bind(py);
 
                                     for (key, values) in keyed_items {
@@ -775,7 +779,7 @@ where
                                             logics.entry(key.clone()).or_insert_with(|| {
                                                 unwrap_any!((|| {
                                                     builder
-                                                        .call1((None::<PyObject>, ))?
+                                                        .call1((None::<Py<PyAny>>, ))?
                                                         .extract::<StatefulBatchLogic>()
                                                 })(
                                                 ))
@@ -816,7 +820,7 @@ where
                                 .map(|(key, sched)| (key.clone(), *sched))
                                 .collect();
                             if !notify_keys.is_empty() {
-                                unwrap_any!(Python::with_gil(|py| -> PyResult<()> {
+                                unwrap_any!(Python::attach(|py| -> PyResult<()> {
                                     for (key, _sched) in notify_keys {
                                         // We should always have a
                                         // logic for anything in
@@ -865,7 +869,7 @@ where
                             if input_frontiers.is_eof() {
                                 let mut discarded_keys = Vec::new();
 
-                                unwrap_any!(Python::with_gil(|py| -> PyResult<()> {
+                                unwrap_any!(Python::attach(|py| -> PyResult<()> {
                                     for (key, logic) in logics.iter() {
                                         let (output, is_complete) = with_timer!(
                                             on_eof_histogram,
@@ -900,7 +904,7 @@ where
                             // update the next scheduled notification
                             // times.
                             if !awoken_keys_this_activation.is_empty() {
-                                unwrap_any!(Python::with_gil(|py| -> PyResult<()> {
+                                unwrap_any!(Python::attach(|py| -> PyResult<()> {
                                     for key in awoken_keys_this_activation.iter() {
                                         // It's possible the logic was
                                         // discarded on a previous
@@ -942,7 +946,7 @@ where
                                 // Go through all keys awoken in this
                                 // epoch. This might involve keys from the
                                 // previous activation.
-                                unwrap_any!(Python::with_gil(|py| -> PyResult<()> {
+                                unwrap_any!(Python::attach(|py| -> PyResult<()> {
                                     // Finally drain
                                     // `awoken_keys_buffer` since the
                                     // epoch is over.
@@ -974,7 +978,7 @@ where
                                 }));
 
                                 if let Some(loads) = loads_inbuf.remove(&epoch) {
-                                    unwrap_any!(Python::with_gil(|py| -> PyResult<()> {
+                                    unwrap_any!(Python::attach(|py| -> PyResult<()> {
                                         let builder = builder.bind(py);
 
                                         for (worker, (key, change)) in loads {
@@ -984,7 +988,7 @@ where
                                             assert!(worker == this_worker);
                                             match change {
                                                 StateChange::Upsert(state) => {
-                                                    let state: PyObject = state.into();
+                                                    let state: Py<PyAny> = state.into();
 
                                                     let logic = builder
                                                         .call1((Some(state),))?
