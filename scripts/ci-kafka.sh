@@ -8,6 +8,10 @@ set -euo pipefail
 
 KAFKA_VERSION="${KAFKA_VERSION:-4.3.1}"
 SCALA_VERSION="${SCALA_VERSION:-2.13}"
+# SHA-512 of the default tarball above, as published next to it on
+# https://downloads.apache.org/kafka/4.3.1/. Update it together with
+# KAFKA_VERSION; if you override the version, override this too.
+KAFKA_SHA512="${KAFKA_SHA512:-c7d7b2318cb51aa0c61d3246a51c349210073c5c9b754947ef965a439f2f939e8600f204e134a75ac31faf3829c9370960ef7c6a9886c8a1dbf0339a21f4c54c}"
 KAFKA_DIR="${KAFKA_DIR:-$PWD/.kafka}"
 KAFKA_LOG_DIRS="${KAFKA_LOG_DIRS:-$PWD/.kafka-logs}"
 
@@ -31,6 +35,24 @@ log4j_uri() {
   esac
 }
 
+# Check that a downloaded file matches `KAFKA_SHA512`, so a corrupted
+# or tampered mirror download is never unpacked and run.
+verify_sha512() {
+  local actual
+  if command -v sha512sum >/dev/null 2>&1; then
+    actual="$(sha512sum "$1")"
+  else
+    actual="$(shasum -a 512 "$1")"
+  fi
+  actual="${actual%% *}"
+  if [[ "$actual" != "$KAFKA_SHA512" ]]; then
+    echo "SHA-512 mismatch for $1" >&2
+    echo "  expected: ${KAFKA_SHA512}" >&2
+    echo "  actual:   ${actual}" >&2
+    return 1
+  fi
+}
+
 ensure_kafka() {
   if [[ -d "$KAFKA_DIR/bin" ]]; then return; fi
   local tgz="kafka_${SCALA_VERSION}-${KAFKA_VERSION}.tgz"
@@ -47,7 +69,8 @@ ensure_kafka() {
     url="${url}/${KAFKA_VERSION}/${tgz}"
     echo "Downloading ${url}"
     if curl -fsSL --retry 3 --retry-delay 5 --connect-timeout 30 \
-        --speed-limit "$min_speed" --speed-time 60 "$url" -o "/tmp/${tgz}"; then
+        --speed-limit "$min_speed" --speed-time 60 "$url" -o "/tmp/${tgz}" \
+        && verify_sha512 "/tmp/${tgz}"; then
       break
     fi
     rm -f "/tmp/${tgz}"
