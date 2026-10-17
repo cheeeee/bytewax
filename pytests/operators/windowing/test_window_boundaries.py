@@ -149,7 +149,9 @@ def test_window_closes_on_system_time_while_input_idle() -> None:
     clock: EventClock[int] = EventClock(
         lambda _: start, wait_for_system_duration=timedelta(0)
     )
-    windower = TumblingWindower(length=timedelta(seconds=0.2), align_to=start)
+    # The window stays open for most of the pause, so a worker that
+    # spins while waiting for it to close shows up in CPU time.
+    windower = TumblingWindower(length=timedelta(seconds=1.0), align_to=start)
     wo = win.collect_window("w", keyed, clock, windower)
     down = op.inspect(
         "record_time",
@@ -165,6 +167,6 @@ def test_window_closes_on_system_time_while_input_idle() -> None:
 
     assert out == [(0, [0])]
     # Emitted well before the pause ended and the input hit EOF.
-    assert finished_at - emitted_at[0] > 1.0
+    assert finished_at - emitted_at[0] > 0.3
     # And without spinning while waiting.
     assert cpu_used < 0.75
