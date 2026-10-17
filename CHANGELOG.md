@@ -71,6 +71,16 @@ notes on GitHub when we make a new release.__
 - Building Bytewax from source now uses Rust 1.86.0 (pinned in
   `rust-toolchain.toml`) instead of 1.74.1.
 
+- *Behavior change* {py:obj}`~bytewax.operators.windowing.join_window`
+  with `ordered=True` (the default) now applies values with equal
+  timestamps in side order, the first side first. They were applied
+  in arrival order, which across sides depends on batch sizes and
+  worker counts, so `complete` and `running` joins could emit
+  different rows for the same input. To keep values with equal
+  timestamps together, `join_window` also waits to apply a value
+  whose timestamp equals the watermark until the watermark passes it
+  or the input ends. Other windowing operators are unchanged.
+
 - Documents how arrival order affects windowing and joins. Whether a
   value is late, and the rows of complete and running
   {py:obj}`~bytewax.operators.join`s, depend on the order values from

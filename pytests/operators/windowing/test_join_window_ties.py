@@ -97,6 +97,20 @@ def test_running_join_of_equal_timestamps_is_deterministic(batch_size: int) -> N
     }
 
 
+@mark.parametrize("batch_size", [1, 2])
+def test_equal_timestamps_at_the_watermark_are_applied_together(
+    batch_size: int,
+) -> None:
+    # With no wait, the watermark reaches 10 as soon as either value
+    # arrives. The value arriving second is then not late, and must
+    # still be applied in side order with the first.
+    inp = [("R", 10, "k-r"), ("L", 10, "k-l")]
+
+    rows = _join(inp, batch_size, "last", "running", wait=timedelta(0))
+
+    assert rows == {"k": [("k-l", None), ("k-l", "k-r")]}
+
+
 def _many_ties() -> List[_Event]:
     # Three keys, each with groups of four values per timestamp that
     # alternate right, left, right, left. Large batches deliver all the

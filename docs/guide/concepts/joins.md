@@ -473,8 +473,9 @@ All sides of a windowed join share the clock of each key, so whether a
 value is late depends on the order values from different sides arrive
 in; see <project:#xref-late-data>. With the default `ordered=True`,
 values that aren't late are joined the same way regardless of that
-order, except that values with equal timestamps are joined in the
-order they arrive.
+order: values with equal timestamps are joined in side order, and
+within one side in the order they arrive, which is only defined if
+that side comes from a single partition.
 
 For the details of all the types of windows you can define and
 explanation of the parameters, see <project:#xref-windowing>. We're

@@ -314,7 +314,11 @@ streams, each sub-keyed by window ID:
 
 Many windowing operators take an `ordered` argument. By default,
 values are applied to each window in timestamp order, and values with
-equal timestamps in the order they arrive. With
+equal timestamps in the order they arrive
+({py:obj}`~bytewax.operators.windowing.join_window` applies them in
+side order, and holds a value whose timestamp equals the watermark
+until the watermark passes it, so values with the same timestamp from
+other sides are applied together with it). With
 `ordered=False`, they are applied in the order they arrive, which is
 faster; but then values from different upstream partitions or streams
 have no defined order, and when two sessions merge their contents are

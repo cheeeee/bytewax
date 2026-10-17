@@ -1117,14 +1117,21 @@ class _WindowLogic(
 
     def _flush_queue(self, watermark: datetime) -> Iterable[_WindowEvent[V, W]]:
         if self.ordered:
-            # Remove due entries from the queue.
-            due_entries, self.queue = partition(
-                self.queue, lambda entry: entry[1] <= watermark
-            )
             tie_key = self.tie_key
             if tie_key is None:
+                # Remove due entries from the queue.
+                due_entries, self.queue = partition(
+                    self.queue, lambda entry: entry[1] <= watermark
+                )
                 due_entries.sort(key=lambda entry: entry[1])
             else:
+                # A value with a timestamp equal to the watermark waits:
+                # a value with the same timestamp can still arrive from
+                # another side, and must be applied with it, in side
+                # order.
+                due_entries, self.queue = partition(
+                    self.queue, lambda entry: entry[1] < watermark
+                )
                 due_entries.sort(key=lambda entry: (entry[1], tie_key(entry[0])))
         else:
             due_entries = self.queue
