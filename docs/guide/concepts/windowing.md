@@ -9,6 +9,7 @@ In order to define your window semantics, you have to chose two
 related, but independent components: a clock and a windower. But first
 lets discuss some of our windowing model.
 
+(xref-late-data)=
 ## Watermarks and Late Data
 
 Bytewax is a streaming system, thus is needs to support operating over
@@ -24,15 +25,19 @@ and thus the system is free to calculate results and send them
 downstream.
 
 Values that arrive with timestamps before the current watermark are
-considered **late** and are not assigned to any window.
+considered **late** and are not assigned to any window. Windowing
+operators emit them on a separate `late` stream instead; see
+<project:#xref-windowing-operators>.
 
-:::{note}
-
-Currently Bytewax logs and discards all late values. See
-<project:#xref-metrics> for how to enable `TRACE` level logging, which
-will show late data for debugging purposes.
-
-:::
+The watermark is based on the values that have arrived so far, so
+whether a value is late depends on the order values arrive in. Values
+from a single upstream partition arrive in order, but values from
+different partitions or streams (e.g. the sides of a
+{py:obj}`~bytewax.operators.windowing.join_window`) have no defined
+order between them. That order can change with batch sizes, the number
+of workers, and how inputs are partitioned, so which values are late
+can change too. Values that arrive within the wait are assigned to
+windows the same way regardless.
 
 ## Clocks
 
@@ -283,6 +288,7 @@ gantt
     Two: w2, 2023-12-14T01:30, 0m
 ```
 
+(xref-windowing-operators)=
 ## Operators
 
 Now that we have a definition of time, a definition for which values
@@ -293,11 +299,26 @@ each window to produce a result.
 See the {py:obj}`bytewax.operators.windowing` module for a list of our
 windowing operators and their behavior.
 
-All windowing operators emit `(key, (metadata, value))` nested tuples
-downstream. The {py:obj}`~bytewax.operators.windowing.WindowMetadata`
-contains info about the window so you can do further processing. You
-can also add a {py:obj}`~bytewax.operators.map` step to drop the data
-if it is not needed.
+All windowing operators return a
+{py:obj}`~bytewax.operators.windowing.WindowOut` with three keyed
+streams, each sub-keyed by window ID:
+
+- `down` emits `(window_id, value)` with the result of each window.
+- `late` emits `(window_id, value)` for each late value and each
+  window it would have been in. Session windows can't know which
+  session a late value belonged to, so they use
+  {py:obj}`~bytewax.operators.windowing.LATE_SESSION_ID`.
+- `meta` emits `(window_id, metadata)` once each window closes. The
+  {py:obj}`~bytewax.operators.windowing.WindowMetadata` contains info
+  about the window so you can do further processing.
+
+Many windowing operators take an `ordered` argument. By default,
+values are applied to each window in timestamp order, and values with
+equal timestamps in the order they arrive. With
+`ordered=False`, they are applied in the order they arrive, which is
+faster; but then values from different upstream partitions or streams
+have no defined order, and when two sessions merge their contents are
+combined in no particular order.
 
 All windowing operators are also stateful operators, so their input
 must be `(key, value)` 2-tuples.

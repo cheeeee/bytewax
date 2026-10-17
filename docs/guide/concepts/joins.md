@@ -319,6 +319,15 @@ _full outer join_ in SQL. Pass `emit_mode="running"` to
 joins are complete, as described in the previous section, and not
 running.
 
+:::{note}
+
+The rows of complete and running joins depend on the order values from
+different sides arrive in. Values from different streams have no
+defined order between them; it can change with batch sizes, the
+number of workers, and how inputs are partitioned.
+
+:::
+
 ```{testcode}
 :hide:
 
@@ -457,9 +466,15 @@ can use this if you need to know the join values over an infinite
 stream when you aren't sure that you'll see values on all sides of the
 join.
 
-Bytewax provides the operators
-{py:obj}`~bytewax.operators.windowing.join_window` and to implement
-this.
+Bytewax provides the operator
+{py:obj}`~bytewax.operators.windowing.join_window` to implement this.
+
+All sides of a windowed join share the clock of each key, so whether a
+value is late depends on the order values from different sides arrive
+in; see <project:#xref-late-data>. With the default `ordered=True`,
+values that aren't late are joined the same way regardless of that
+order, except that values with equal timestamps are joined in the
+order they arrive.
 
 For the details of all the types of windows you can define and
 explanation of the parameters, see <project:#xref-windowing>. We're

@@ -71,6 +71,15 @@ notes on GitHub when we make a new release.__
 - Building Bytewax from source now uses Rust 1.86.0 (pinned in
   `rust-toolchain.toml`) instead of 1.74.1.
 
+- Documents how arrival order affects windowing and joins. Whether a
+  value is late, and the rows of complete and running
+  {py:obj}`~bytewax.operators.join`s, depend on the order values from
+  different streams arrive in, which isn't defined. With `ordered=False`, values of merged sessions are
+  combined in no particular order, not "upstream order" as the
+  docstrings said. The windowing guide also no longer says late values
+  are discarded (they're on the `late` stream) or that windowing
+  operators emit `(key, (metadata, value))`.
+
 - Fixes the type hints of the `late` stream of
   {py:obj}`~bytewax.operators.windowing.join_window`: late values
   (sub-keyed by window ID) are `(side, value)` 2-tuples, where `side`

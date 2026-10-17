@@ -1282,9 +1282,11 @@ def window(
         prepared {py:obj}`WindowLogic` for this window.
 
     :arg ordered: Whether to apply values to the logic in timestamp
-        order. If not, they'll be in upstream order. There is a
-        performance and latency penalty to ordering by timestamp.
-        Defaults to `True`.
+        order. If not, they'll be in upstream order, and when two
+        sessions merge, the logic of one is merged into the other
+        with {py:obj}`WindowLogic.on_merge`. There is a performance
+        and latency penalty to ordering by timestamp. Defaults to
+        `True`.
 
     :returns: Window result streams.
 
@@ -1562,8 +1564,9 @@ def collect_window(
 
     :arg ordered: Whether values in the resulting containers are in
         timestamp order. There is a performance and latency penalty to
-        ordering by timestamp. If not, they'll be in upstream order.
-        Defaults to `True`.
+        ordering by timestamp. If not, they'll be in upstream order,
+        except that when two sessions merge, their containers are
+        combined in no particular order. Defaults to `True`.
 
     :returns: Window result streams. Downstream contains the collected
         containers at the end of each window, with values in the order
@@ -1839,8 +1842,10 @@ def fold_window(
         all window definitions result in merges.
 
     :arg ordered: Whether to fold values in timestamp order. If not,
-        they'll be in upstream order. There is a performance and
-        latency penalty to ordering by timestamp. Defaults to `True`.
+        they'll be in upstream order, and when two sessions merge, the
+        accumulator of one is combined into the other with `merger`.
+        There is a performance and latency penalty to ordering by
+        timestamp. Defaults to `True`.
 
     :returns: Window result streams. Downstream contains the
         accumulator for each window, once that window has closed.
@@ -2077,6 +2082,13 @@ def join_window(
 
     See <project:#xref-joins> for more information.
 
+    All sides share the clock of each key, so whether a value is late
+    depends on the order values from different sides arrive in. That
+    order isn't defined; it can change with batch sizes, the number of
+    workers, and how the inputs are partitioned. With `ordered=True`
+    and no late values, the results don't depend on it, except that
+    values with equal timestamps are applied in the order they arrive.
+
     :arg step_id: Unique ID.
 
     :arg clock: Time definition.
@@ -2094,9 +2106,11 @@ def join_window(
         Defaults to `"final"`.
 
     :arg ordered: Whether to apply values to the logic in timestamp
-        order. If not, they'll be in upstream order. There is a
-        performance and latency penalty to ordering by timestamp.
-        Defaults to `True`.
+        order. If not, they'll be in the order they arrive in, which
+        isn't defined across sides, so `"first"` and `"last"` inserts
+        and `"complete"` and `"running"` emits can differ between
+        runs. There is a performance and latency penalty to ordering
+        by timestamp. Defaults to `True`.
 
     :returns: Window result streams. Downstream contains tuples with
         the value from each stream in the order of the argument list.

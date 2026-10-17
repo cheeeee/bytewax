@@ -2151,6 +2151,13 @@ JoinEmitMode: TypeAlias = Literal["complete", "final", "running"]
 - *Running*: Emit every time a new value is seen on any side. Retain
    the state forever.
 
+With {py:obj}`~bytewax.operators.join`, the rows emitted in complete
+and running modes depend on the order values from different sides
+arrive in. That order isn't defined; it can change with batch sizes,
+the number of workers, and how the inputs are partitioned.
+{py:obj}`~bytewax.operators.windowing.join_window` instead applies
+values in timestamp order by default; see its `ordered` argument.
+
 """
 
 
