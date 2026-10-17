@@ -1043,6 +1043,26 @@ _Meta: TypeAlias = Tuple[int, Literal["M"], WindowMetadata]
 _WindowEvent: TypeAlias = Union[_Late[V], _Emit[W], _Meta]
 
 
+def _side_index(side_value: Tuple[int, Any]) -> int:
+    return side_value[0]
+
+
+@dataclass(frozen=True)
+class _SideOrderedBuilder(Generic[V, W, S]):
+    """Builder for window logic over `(side, value)` join values.
+
+    {py:obj}`window` applies values with equal timestamps in side
+    order rather than arrival order, because the order values from
+    different sides arrive in isn't defined.
+
+    """
+
+    builder: Callable[[Optional[S]], WindowLogic[Tuple[int, V], W, S]]
+
+    def __call__(self, resume_state: Optional[S]) -> WindowLogic[Tuple[int, V], W, S]:
+        return self.builder(resume_state)
+
+
 @dataclass
 class _WindowLogic(
     StatefulBatchLogic[
@@ -1058,6 +1078,9 @@ class _WindowLogic(
 
     logics: Dict[int, WindowLogic[V, W, S]] = field(default_factory=dict)
     queue: List[_WindowQueueEntry[V]] = field(default_factory=list)
+    # In ordered mode, values with equal timestamps are applied in
+    # this order; if `None`, in the order they arrived.
+    tie_key: Optional[Callable[[V], Any]] = None
 
     _last_watermark: datetime = UTC_MIN
 
@@ -1098,7 +1121,11 @@ class _WindowLogic(
             due_entries, self.queue = partition(
                 self.queue, lambda entry: entry[1] <= watermark
             )
-            due_entries.sort(key=lambda entry: entry[1])
+            tie_key = self.tie_key
+            if tie_key is None:
+                due_entries.sort(key=lambda entry: entry[1])
+            else:
+                due_entries.sort(key=lambda entry: (entry[1], tie_key(entry[0])))
         else:
             due_entries = self.queue
             self.queue = []
@@ -1291,6 +1318,7 @@ def window(
     :returns: Window result streams.
 
     """
+    tie_key = _side_index if isinstance(builder, _SideOrderedBuilder) else None
 
     def shim_builder(
         resume_state: Optional[_WindowSnapshot],
@@ -1309,6 +1337,7 @@ def window(
                 ordered,
                 logics,
                 resume_state.queue,
+                tie_key=tie_key,
             )
         else:
             clock_logic = clock.build(None)
@@ -1318,6 +1347,7 @@ def window(
                 windower_logic,
                 builder,
                 ordered,
+                tie_key=tie_key,
             )
 
     events = op.stateful_batch("stateful_batch", up, shim_builder)
@@ -2086,8 +2116,11 @@ def join_window(
     depends on the order values from different sides arrive in. That
     order isn't defined; it can change with batch sizes, the number of
     workers, and how the inputs are partitioned. With `ordered=True`
-    and no late values, the results don't depend on it, except that
-    values with equal timestamps are applied in the order they arrive.
+    and no late values, the results don't depend on it: values with
+    equal timestamps are applied in side order, the first side first.
+    Within one side they keep the order they arrive in, which is only
+    defined if that side comes from a single partition (e.g. not after
+    {py:obj}`~bytewax.operators.redistribute`).
 
     :arg step_id: Unique ID.
 
@@ -2165,7 +2198,7 @@ def join_window(
         merged,
         clock,
         windower,
-        shim_builder,
+        _SideOrderedBuilder(shim_builder),
         ordered=ordered,
     )
 
