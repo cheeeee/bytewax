@@ -1,0 +1,46 @@
+{
+  "python_suite": {
+    "passed": 322,
+    "skipped": 18
+  },
+  "mypy_source_files": 22,
+  "recovery": [
+    {
+      "seed": "main",
+      "resume": "candidate",
+      "pending_input_events": 5000,
+      "outputs_and_graph_ids_match": true
+    },
+    {
+      "seed": "candidate",
+      "resume": "main",
+      "pending_input_events": 5000,
+      "outputs_and_graph_ids_match": true
+    }
+  ],
+  "public_signatures_equal": 8,
+  "public_signatures_scope": "8 public module functions; class constructors checked separately below",
+  "public_functions_and_class_signatures_equal": 20,
+  "names": [
+    "ClockLogic",
+    "Clock",
+    "SystemClock",
+    "EventClock",
+    "WindowMetadata",
+    "WindowerLogic",
+    "Windower",
+    "SlidingWindower",
+    "TumblingWindower",
+    "SessionWindower",
+    "WindowLogic",
+    "WindowOut",
+    "window",
+    "collect_window",
+    "count_window",
+    "fold_window",
+    "join_window",
+    "max_window",
+    "min_window",
+    "reduce_window"
+  ]
+}

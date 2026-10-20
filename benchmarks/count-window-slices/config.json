@@ -1,0 +1,439 @@
+{
+  "python": "3.12.13 (main, Mar 25 2026, 03:16:06) [Clang 22.1.1 ]",
+  "platform": "macOS-26.7.1-arm64-arm-64bit",
+  "cpu_count": 10,
+  "load_start": [
+    2.49169921875,
+    2.07275390625,
+    2.02392578125
+  ],
+  "fingerprints": {
+    "main": {
+      "head": "9b2e149d05f82360f1e51f7c44b5fa02c63df317",
+      "windowing_sha256": "671cf16917f4b7105cde9be8f70b38c0f98eb38f4177f14544bd33f6d536eebe",
+      "native_sha256": "699ce3e04e5e82ebf4f2bb80183d73b41c811bc022b57901fd6fcee311af72ab"
+    },
+    "pr": {
+      "head": "2dff042670b02804508e1ea05e961c900fc2d556",
+      "windowing_sha256": "a64f705b71c2579a9ba35bf540f3e5068a3983400b0d923fd4260af16544c650",
+      "native_sha256": "699ce3e04e5e82ebf4f2bb80183d73b41c811bc022b57901fd6fcee311af72ab"
+    },
+    "candidate": {
+      "head": "ea355a1261c209c4ca87a7810bb0ebdf79aca9db",
+      "windowing_sha256": "1d9dae9a5c6a074bfe6ffffff3cd13168714cf44231990c6e3250aac43d3378a",
+      "native_sha256": "699ce3e04e5e82ebf4f2bb80183d73b41c811bc022b57901fd6fcee311af72ab"
+    }
+  },
+  "plan": [
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 10,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "main"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 10,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "pr"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 10,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "candidate"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 10,
+      "sink": "disk",
+      "repeat": 1,
+      "variant": "pr"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 10,
+      "sink": "disk",
+      "repeat": 1,
+      "variant": "main"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 10,
+      "sink": "disk",
+      "repeat": 1,
+      "variant": "candidate"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 100,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "main"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 100,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "candidate"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 100,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "pr"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 100,
+      "sink": "disk",
+      "repeat": 1,
+      "variant": "candidate"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 100,
+      "sink": "disk",
+      "repeat": 1,
+      "variant": "main"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 100,
+      "sink": "disk",
+      "repeat": 1,
+      "variant": "pr"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 10000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "main"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 10000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "candidate"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 10000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "pr"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 10000,
+      "sink": "disk",
+      "repeat": 1,
+      "variant": "candidate"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 10000,
+      "sink": "disk",
+      "repeat": 1,
+      "variant": "main"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 10000,
+      "sink": "disk",
+      "repeat": 1,
+      "variant": "pr"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "pr"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "candidate"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "main"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 1000000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "pr"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 1000000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "candidate"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 1000000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "main"
+    },
+    {
+      "family": "ordered",
+      "scenario": "moving",
+      "events": 1100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "pr",
+      "lag": 3000,
+      "window_us": 86400000000
+    },
+    {
+      "family": "ordered",
+      "scenario": "moving",
+      "events": 1100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "main",
+      "lag": 3000,
+      "window_us": 86400000000
+    },
+    {
+      "family": "ordered",
+      "scenario": "stalled",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "main",
+      "lag": 0,
+      "window_us": 86400000000
+    },
+    {
+      "family": "ordered",
+      "scenario": "stalled",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "pr",
+      "lag": 0,
+      "window_us": 86400000000
+    },
+    {
+      "family": "ordered",
+      "scenario": "moving",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "main",
+      "lag": 3000,
+      "window_us": 10
+    },
+    {
+      "family": "ordered",
+      "scenario": "moving",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "pr",
+      "lag": 3000,
+      "window_us": 10
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 100000,
+      "sink": "kafka",
+      "repeat": 0,
+      "variant": "pr"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 100000,
+      "sink": "kafka",
+      "repeat": 0,
+      "variant": "candidate"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 100000,
+      "sink": "kafka",
+      "repeat": 0,
+      "variant": "main"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 10000,
+      "sink": "micro",
+      "repeat": 0,
+      "variant": "main"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 10000,
+      "sink": "micro",
+      "repeat": 0,
+      "variant": "candidate"
+    },
+    {
+      "family": "count",
+      "scenario": "dense",
+      "events": 10000,
+      "sink": "micro",
+      "repeat": 0,
+      "variant": "pr"
+    },
+    {
+      "family": "count",
+      "scenario": "many_keys",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "pr"
+    },
+    {
+      "family": "count",
+      "scenario": "many_keys",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "candidate"
+    },
+    {
+      "family": "count",
+      "scenario": "many_keys",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "main"
+    },
+    {
+      "family": "count",
+      "scenario": "sparse",
+      "events": 10000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "pr"
+    },
+    {
+      "family": "count",
+      "scenario": "sparse",
+      "events": 10000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "candidate"
+    },
+    {
+      "family": "count",
+      "scenario": "sparse",
+      "events": 10000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "main"
+    },
+    {
+      "family": "count",
+      "scenario": "tumbling",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "pr"
+    },
+    {
+      "family": "count",
+      "scenario": "tumbling",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "main"
+    },
+    {
+      "family": "count",
+      "scenario": "tumbling",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "candidate"
+    },
+    {
+      "family": "count",
+      "scenario": "shuffled",
+      "events": 10000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "pr"
+    },
+    {
+      "family": "count",
+      "scenario": "shuffled",
+      "events": 10000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "candidate"
+    },
+    {
+      "family": "count",
+      "scenario": "shuffled",
+      "events": 10000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "main"
+    }
+  ],
+  "budget_seconds": 55,
+  "topics": {
+    "30": "bytewax-count-1792473796935172000-30",
+    "31": "bytewax-count-1792473796935172000-31",
+    "32": "bytewax-count-1792473796935172000-32"
+  },
+  "brokers": "127.0.0.1:39192",
+  "harness_sha256": "60c10b5a858e6ada170a99eff1d65efe4760601a5f73e80308332fed15232aa2",
+  "workload_sha256": {
+    "benchmark_count_slices.py": "80acb43f014818de1a43062009757cb7685819cb839a819845689885f98ec339",
+    "benchmark_ordered_dataflow.py": "45c4b9f67f4a581d40d4fb60e50d2d2798d0bf4de1f069a5f4bc94bb00e4d1fa",
+    "benchmark_ordered_buffer.py": "9a2bbba235995633ce3cec5021b67f040575218cb082ecd4d57957033882de0e"
+  },
+  "note": "Fresh processes; no discarded warmups. Two samples only at 10/100/10000 dense disk; other cases one. Kafka broker/topic setup excluded from suite time. Timed public action is run_main including sink flush/close; readback and input/graph construction are excluded. RSS is the Python process high-water mark before readback, not total Kafka service memory."
+}

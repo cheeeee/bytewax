@@ -1,0 +1,66 @@
+{
+  "elapsed_seconds": 9.689841750077903,
+  "budget_seconds": 10,
+  "plan": [
+    [
+      "sparse",
+      10000,
+      "disk",
+      "candidate"
+    ],
+    [
+      "sparse",
+      10000,
+      "disk",
+      "pr"
+    ],
+    [
+      "sparse",
+      10000,
+      "disk",
+      "pr"
+    ],
+    [
+      "sparse",
+      10000,
+      "disk",
+      "candidate"
+    ],
+    [
+      "many_keys",
+      100000,
+      "disk",
+      "candidate"
+    ],
+    [
+      "many_keys",
+      100000,
+      "disk",
+      "pr"
+    ],
+    [
+      "dense",
+      100000,
+      "kafka",
+      "candidate"
+    ],
+    [
+      "dense",
+      100000,
+      "kafka",
+      "main"
+    ],
+    [
+      "dense",
+      100000,
+      "kafka",
+      "pr"
+    ]
+  ],
+  "topics": {
+    "6": "bytewax-count-confirm-1792473928219878000-6",
+    "7": "bytewax-count-confirm-1792473928219879000-7",
+    "8": "bytewax-count-confirm-1792473928219879000-8"
+  },
+  "completed": 9
+}

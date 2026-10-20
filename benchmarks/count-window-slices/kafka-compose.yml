@@ -1,0 +1,14 @@
+services:
+  broker:
+    image: apache/kafka:4.3.1
+    ports:
+      - "127.0.0.1:39192:9092"
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    volumes:
+      - ./server.properties:/etc/kafka/server.properties:ro
+    command:
+      - /bin/bash
+      - -c
+      - |
+        /opt/kafka/bin/kafka-storage.sh format --standalone --ignore-formatted -t "$$(/opt/kafka/bin/kafka-storage.sh random-uuid)" -c /etc/kafka/server.properties && exec /opt/kafka/bin/kafka-server-start.sh /etc/kafka/server.properties

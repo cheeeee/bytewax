@@ -1,0 +1,8 @@
+{
+  "image": "apache/kafka:4.3.1",
+  "image_id": "sha256:77e3df9054047a88b520d0cc46e16696d3b22022e1d580aeccd2632df6532837",
+  "client": "confluent-kafka/librdkafka 2.3.0",
+  "broker_memory_before_mib": 357.1,
+  "broker_memory_after_mib": 498.8,
+  "python_rss_excludes_broker": true
+}
