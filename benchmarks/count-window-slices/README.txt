@@ -1,7 +1,7 @@
 COUNT WINDOW SLICES AND PR #636 FILESINK COMPARISON — 2026-10-20
 
 Outcome
-The separate count specialization exceeds 10x versus PR #636 on dense overlapping windows through the public Python dataflow API, with real FileSink and KafkaSink. This does not apply to every workload: sparse overlap=2 is slower, and many keys erase the benefit. The candidate remains a local experimental branch, not merged into PR #636.
+The separate count specialization exceeds 10x versus PR #636 on dense overlapping windows through the public Python dataflow API, with real FileSink and KafkaSink. This does not apply to every workload: sparse overlap=2 is slower, and many keys erase the benefit. The candidate is a separate draft proposal built on PR #636, not part of PR #636 itself. Against main, its diff includes that prerequisite; compare the two PR branches for the incremental count changes. A fallback for workloads with little reuse remains necessary before promoting this draft for merge.
 
 Implementation
 Only the exact built-in SlidingWindower with overlapping windows and the built-in count use the specialization. Events with the same first/last window IDs share one count inside each batch and key. The resulting partial count updates each window once. Ordinary user fold callbacks, custom windowers, and ordered window buffering retain their original paths. Public graph IDs and snapshot schema are unchanged. No Rust/GIL changes.

@@ -9,6 +9,11 @@ For help with updating to new Bytewax versions, please see the
 __Add any extra change notes here and we'll put them in the release
 notes on GitHub when we make a new release.__
 
+- {py:obj}`~bytewax.operators.windowing.count_window` shares count updates
+  within each batch for overlapping built-in sliding windows. Dense
+  overlapping windows benefit; sparse timestamps can incur extra overhead.
+  Public signatures, graph IDs, and the recovery snapshot format are unchanged.
+
 - Ordered window operators avoid repeatedly scanning retained events when
   none can be due, and drain timestamp-ordered backlogs from a compact
   queue. Disordered events still use stable timestamp ordering. This

@@ -45,7 +45,7 @@ def save(fig, name):
 
 fig, axes = plt.subplots(2, 2, figsize=(13, 9))
 fig.suptitle(
-    "count_window: отдельная оптимизация поверх PR #636",
+    "count_window: batch-local reuse on top of PR #636",
     fontsize=19,
     fontweight="bold",
     y=0.99,
@@ -71,11 +71,11 @@ for variant, samples in series.items():
 ax.set(
     xscale="log",
     yscale="log",
-    xlabel="Входных событий",
-    ylabel="Время run_main, мс",
-    title="Полный Python dataflow → FileSink",
+    xlabel="Input events",
+    ylabel="run_main time, ms",
+    title="Public Python dataflow → FileSink",
 )
-ax.set_xticks(sizes, ["10", "100", "10 тыс.", "100 тыс.", "1 млн"])
+ax.set_xticks(sizes, ["10", "100", "10k", "100k", "1M"])
 ax.grid(alpha=0.18, which="major")
 ax.legend(fontsize=9)
 
@@ -90,7 +90,7 @@ for baseline in ("main", "pr"):
         ratios,
         "o-",
         color=COLORS[baseline],
-        label="Относительно " + NAMES[baseline],
+        label="Relative to " + NAMES[baseline],
         lw=2,
     )
     ax.annotate(
@@ -105,11 +105,11 @@ for baseline in ("main", "pr"):
 ax.axhline(10, color="#b42318", linestyle="--", linewidth=1, label="10×")
 ax.set(
     xscale="log",
-    xlabel="Входных событий",
-    ylabel="Ускорение, раз",
-    title="Где достигается 10×",
+    xlabel="Input events",
+    ylabel="Speedup, ×",
+    title="Where speedup exceeds 10×",
 )
-ax.set_xticks(sizes, ["10", "100", "10 тыс.", "100 тыс.", "1 млн"])
+ax.set_xticks(sizes, ["10", "100", "10k", "100k", "1M"])
 ax.grid(alpha=0.18)
 ax.legend(fontsize=9)
 
@@ -131,7 +131,7 @@ for index, variant in enumerate(NAMES):
     )
     ax.bar_label(bars, labels=[f"{v:.3f}" for v in values], fontsize=9, padding=3)
 ax.set_xticks([0, 1], ["FileSink: flush + fsync", "KafkaSink: acks=all + flush"])
-ax.set(ylabel="Время run_main, с", title="100 тыс. событий → 199 сообщений")
+ax.set(ylabel="run_main time, s", title="100k input events → 199 output messages")
 ax.set_ylim(0, ax.get_ylim()[1] * 1.18)
 ax.grid(axis="y", alpha=0.18)
 
@@ -142,21 +142,21 @@ for variant, samples in series.items():
     )
 ax.set(
     xscale="log",
-    xlabel="Входных событий",
-    ylabel="Peak RSS процесса Python, MiB",
-    title="Память: FileSink, включая входные данные",
+    xlabel="Input events",
+    ylabel="Python peak RSS, MiB",
+    title="Memory: FileSink, including prepared input",
 )
-ax.set_xticks(sizes, ["10", "100", "10 тыс.", "100 тыс.", "1 млн"])
+ax.set_xticks(sizes, ["10", "100", "10k", "100k", "1M"])
 ax.set_ylim(bottom=0)
 ax.grid(alpha=0.18)
 fig.tight_layout(rect=(0, 0.07, 1, 0.955), h_pad=3, w_pad=3)
 fig.text(
     0.02,
     0.025,
-    "1 worker, 1 key, 100 перекрывающихся окон, batch=1000. "
-    "FileSink: n=2 при 10/100/10 тыс.; иначе n=1. Kafka: n=2.\n"
-    "Короткий screening: малые различия не доказаны. "
-    "Kafka — локальный одиночный брокер; его память не входит в RSS.",
+    "1 worker, 1 key, 100 overlapping windows, batch=1000. "
+    "FileSink: n=2 at 10/100/10k; otherwise n=1. Kafka: n=2.\n"
+    "Short screening: small differences are inconclusive. "
+    "Kafka uses one local broker; its memory is excluded from RSS.",
     fontsize=10,
     color="#475467",
 )
@@ -164,7 +164,7 @@ save(fig, "count-comparison")
 
 fig, axes = plt.subplots(1, 2, figsize=(13, 5.4))
 fig.suptitle(
-    "PR #636: повторный замер с настоящим FileSink", fontsize=18, fontweight="bold"
+    "PR #636: public dataflow with a real FileSink", fontsize=18, fontweight="bold"
 )
 cases = [
     ("moving", 1100000, 86400000000),
@@ -172,9 +172,9 @@ cases = [
     ("moving", 100000, 10),
 ]
 labels = [
-    "Движущийся watermark\n1,1 млн → 1 запись",
-    "Накопленный буфер\n100 тыс. → 1 запись",
-    "Частый вывод\n100 тыс. → 10 тыс. записей",
+    "Moving watermark\n1.1M events → 1 record",
+    "Stalled watermark\n100k events → 1 record",
+    "Frequent output\n100k events → 10k records",
 ]
 for index, variant in enumerate(("main", "pr")):
     selected = [
@@ -199,30 +199,28 @@ for index, variant in enumerate(("main", "pr")):
         ax.set_xticks(np.arange(3), labels, fontsize=9)
         ax.grid(axis="y", alpha=0.18)
         ax.set_ylim(0, ax.get_ylim()[1] * 1.1)
-axes[0].set(ylabel="Время run_main, с", title="Runtime, обработка, запись и fsync")
-axes[1].set(
-    ylabel="Peak RSS процесса Python, MiB", title="Память, включая входные данные"
-)
+axes[0].set(ylabel="run_main time, s", title="Runtime, windowing, writes and fsync")
+axes[1].set(ylabel="Python peak RSS, MiB", title="Memory, including prepared input")
 axes[0].legend()
 fig.tight_layout(rect=(0, 0.12, 1, 0.91), w_pad=3)
 fig.text(
     0.02,
     0.035,
-    "По одному свежему процессу на вариант и сценарий. "
-    "Один worker, один ключ, обычный fold_window.\n"
-    "Первые два сценария проверяют исходный workload; "
-    "третий добавляет существенное число записей. "
-    "Чтение файла проверяет результат после таймера.",
+    "One fresh process per variant and scenario. "
+    "One worker, one key, ordinary fold_window.\n"
+    "First two cases repeat the original workload; "
+    "the third writes 10k records. "
+    "File readback verifies output after timing.",
     fontsize=10,
     color="#475467",
 )
 save(fig, "pr636-filesink")
 fig, ax = plt.subplots(figsize=(10, 4.5))
 controls = [
-    ("shuffled", 10000, "Перемешанные timestamps / 10 тыс."),
-    ("tumbling", 100000, "Без перекрытия / 100 тыс."),
-    ("many_keys", 100000, "1000 ключей / 100 тыс."),
-    ("sparse", 10000, "Разреженные timestamps, overlap=2 / 10 тыс."),
+    ("shuffled", 10000, "Shuffled timestamps / 10k"),
+    ("tumbling", 100000, "Tumbling windows / 100k"),
+    ("many_keys", 100000, "1,000 keys / 100k"),
+    ("sparse", 10000, "Sparse timestamps, overlap=2 / 10k"),
 ]
 ratios = []
 for scenario, n, _ in controls:
@@ -244,8 +242,8 @@ ax.axvline(1, color="#475467", linestyle="--", lw=1)
 ax.set_yticks(np.arange(len(controls)), [label for _, _, label in controls])
 ax.invert_yaxis()
 ax.set(
-    xlabel="Время PR #636 / время нового варианта: больше 1 — быстрее",
-    title="Контрольные нагрузки с FileSink: выигрыш зависит от данных",
+    xlabel="PR #636 time / candidate time: above 1 means faster",
+    title="FileSink controls: gains depend on the workload",
     xlim=(0, max(ratios) * 1.17),
 )
 ax.grid(axis="x", alpha=0.18)
@@ -253,8 +251,8 @@ fig.tight_layout(rect=(0, 0.10, 1, 1))
 fig.text(
     0.02,
     0.025,
-    "Разреженные: n=3 на вариант; много ключей: n=2; остальные: n=1. "
-    "Все результаты сохранены.",
+    "Sparse: n=3 per compared variant; many keys: n=2; others: n=1. "
+    "All samples retained.",
     fontsize=9,
     color="#475467",
 )
