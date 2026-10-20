@@ -1,0 +1,89 @@
+{
+  "python": "3.12.13 (main, Mar 25 2026, 03:16:06) [Clang 22.1.1 ]",
+  "platform": "macOS-26.7.1-arm64-arm-64bit",
+  "cpu_count": 10,
+  "load_start": [
+    2.49169921875,
+    2.07275390625,
+    2.02392578125
+  ],
+  "fingerprints": {
+    "main": {
+      "head": "9b2e149d05f82360f1e51f7c44b5fa02c63df317",
+      "windowing_sha256": "671cf16917f4b7105cde9be8f70b38c0f98eb38f4177f14544bd33f6d536eebe",
+      "native_sha256": "699ce3e04e5e82ebf4f2bb80183d73b41c811bc022b57901fd6fcee311af72ab"
+    },
+    "pr": {
+      "head": "2dff042670b02804508e1ea05e961c900fc2d556",
+      "windowing_sha256": "a64f705b71c2579a9ba35bf540f3e5068a3983400b0d923fd4260af16544c650",
+      "native_sha256": "699ce3e04e5e82ebf4f2bb80183d73b41c811bc022b57901fd6fcee311af72ab"
+    }
+  },
+  "plan": [
+    {
+      "family": "ordered",
+      "scenario": "moving",
+      "events": 1100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "pr",
+      "lag": 3000,
+      "window_us": 86400000000
+    },
+    {
+      "family": "ordered",
+      "scenario": "moving",
+      "events": 1100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "main",
+      "lag": 3000,
+      "window_us": 86400000000
+    },
+    {
+      "family": "ordered",
+      "scenario": "stalled",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "main",
+      "lag": 0,
+      "window_us": 86400000000
+    },
+    {
+      "family": "ordered",
+      "scenario": "stalled",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "pr",
+      "lag": 0,
+      "window_us": 86400000000
+    },
+    {
+      "family": "ordered",
+      "scenario": "moving",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "main",
+      "lag": 3000,
+      "window_us": 10
+    },
+    {
+      "family": "ordered",
+      "scenario": "moving",
+      "events": 100000,
+      "sink": "disk",
+      "repeat": 0,
+      "variant": "pr",
+      "lag": 3000,
+      "window_us": 10
+    }
+  ],
+  "workload_sha256": {
+    "benchmark_ordered_dataflow.py": "45c4b9f67f4a581d40d4fb60e50d2d2798d0bf4de1f069a5f4bc94bb00e4d1fa",
+    "benchmark_ordered_buffer.py": "9a2bbba235995633ce3cec5021b67f040575218cb082ecd4d57957033882de0e"
+  },
+  "note": "Subset of a shared 48-sample shortlist completed in 48.895 s. That duration includes unrelated count experiments; it is not a duration measured for this subset. No samples removed from the ordered FileSink family."
+}
