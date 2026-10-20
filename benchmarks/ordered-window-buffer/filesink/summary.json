@@ -1,0 +1,89 @@
+{
+  "note": "All six ordered FileSink samples from the 2026-10-20 shared shortlist; no count-window samples in this subset. One sample per variant and scenario.",
+  "summary": [
+    {
+      "family": "ordered",
+      "scenario": "moving",
+      "events": 1100000,
+      "sink": "disk",
+      "window_us": 86400000000,
+      "variant": "pr",
+      "samples": 1,
+      "seconds": 0.697442667093128,
+      "min_seconds": 0.697442667093128,
+      "max_seconds": 0.697442667093128,
+      "peak_rss_mib": 95.90625,
+      "output_messages": 1
+    },
+    {
+      "family": "ordered",
+      "scenario": "moving",
+      "events": 1100000,
+      "sink": "disk",
+      "window_us": 86400000000,
+      "variant": "main",
+      "samples": 1,
+      "seconds": 1.0801877081394196,
+      "min_seconds": 1.0801877081394196,
+      "max_seconds": 1.0801877081394196,
+      "peak_rss_mib": 95.84375,
+      "output_messages": 1
+    },
+    {
+      "family": "ordered",
+      "scenario": "stalled",
+      "events": 100000,
+      "sink": "disk",
+      "window_us": 86400000000,
+      "variant": "main",
+      "samples": 1,
+      "seconds": 0.2642212079372257,
+      "min_seconds": 0.2642212079372257,
+      "max_seconds": 0.2642212079372257,
+      "peak_rss_mib": 50.390625,
+      "output_messages": 1
+    },
+    {
+      "family": "ordered",
+      "scenario": "stalled",
+      "events": 100000,
+      "sink": "disk",
+      "window_us": 86400000000,
+      "variant": "pr",
+      "samples": 1,
+      "seconds": 0.07635762495920062,
+      "min_seconds": 0.07635762495920062,
+      "max_seconds": 0.07635762495920062,
+      "peak_rss_mib": 49.953125,
+      "output_messages": 1
+    },
+    {
+      "family": "ordered",
+      "scenario": "moving",
+      "events": 100000,
+      "sink": "disk",
+      "window_us": 10,
+      "variant": "main",
+      "samples": 1,
+      "seconds": 0.1330125001259148,
+      "min_seconds": 0.1330125001259148,
+      "max_seconds": 0.1330125001259148,
+      "peak_rss_mib": 46.5625,
+      "output_messages": 10000
+    },
+    {
+      "family": "ordered",
+      "scenario": "moving",
+      "events": 100000,
+      "sink": "disk",
+      "window_us": 10,
+      "variant": "pr",
+      "samples": 1,
+      "seconds": 0.10227537504397333,
+      "min_seconds": 0.10227537504397333,
+      "max_seconds": 0.10227537504397333,
+      "peak_rss_mib": 46.453125,
+      "output_messages": 10000
+    }
+  ]
+}

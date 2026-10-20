@@ -57,3 +57,6 @@ Individual cases:
   PYTHONPATH=/path/to/checkout/pysrc python examples/benchmark_ordered_dataflow.py --scenario moving --events 1100000 --lag 3000
   PYTHONPATH=/path/to/checkout/pysrc python examples/benchmark_ordered_dataflow.py --scenario stalled --events 100000 --lag 0
 Run fresh processes in shuffled variant order. The optional --trace-memory microbenchmark flag enables tracemalloc and must be measured separately from uninstrumented timing.
+
+Follow-up: filesink/README.txt records a separate public-dataflow comparison
+with a real FileSink, including a control that writes 10,000 output records.
