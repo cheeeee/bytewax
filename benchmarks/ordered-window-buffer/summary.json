@@ -1,7 +1,7 @@
 {
-  "elapsed_seconds": 39.085988542065024,
-  "planned": 57,
-  "completed": 57,
+  "included_samples": 50,
+  "sample_wall_seconds_sum": 35.14720258396119,
+  "note": "Selected main, lookup and candidate samples from the recorded interleaved run. The wall-time sum adds the included process durations; it is not a newly measured whole-suite duration.",
   "summary": [
     {
       "scenario": "stalled",
@@ -172,17 +172,6 @@
       "scenario": "moving",
       "events": 1100000,
       "lag": 3000,
-      "variant": "heap",
-      "samples": 2,
-      "seconds": 0.7365424165036529,
-      "min_seconds": 0.7340876671951264,
-      "max_seconds": 0.7389971658121794,
-      "peak_rss_mib": 91.9765625
-    },
-    {
-      "scenario": "moving",
-      "events": 1100000,
-      "lag": 3000,
       "variant": "lookup",
       "samples": 2,
       "seconds": 0.5899536670185626,
@@ -246,28 +235,6 @@
       "peak_rss_mib": 50.1484375
     },
     {
-      "scenario": "shuffled",
-      "events": 200000,
-      "lag": 100000,
-      "variant": "heap",
-      "samples": 2,
-      "seconds": 0.16202793805859983,
-      "min_seconds": 0.15946508408524096,
-      "max_seconds": 0.1645907920319587,
-      "peak_rss_mib": 78.7578125
-    },
-    {
-      "scenario": "scattered",
-      "events": 100000,
-      "lag": 0,
-      "variant": "heap",
-      "samples": 2,
-      "seconds": 0.11053558334242553,
-      "min_seconds": 0.10475391685031354,
-      "max_seconds": 0.1163172498345375,
-      "peak_rss_mib": 62.3515625
-    },
-    {
       "scenario": "scattered",
       "events": 100000,
       "lag": 0,
@@ -310,17 +277,6 @@
       "min_seconds": 18.57531770900823,
       "max_seconds": 18.57531770900823,
       "peak_rss_mib": 195.5
-    },
-    {
-      "scenario": "stalled",
-      "events": 1000000,
-      "lag": 0,
-      "variant": "heap",
-      "samples": 1,
-      "seconds": 0.6198295000940561,
-      "min_seconds": 0.6198295000940561,
-      "max_seconds": 0.6198295000940561,
-      "peak_rss_mib": 352.8125
     },
     {
       "scenario": "stalled",

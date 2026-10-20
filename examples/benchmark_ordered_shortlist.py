@@ -5,7 +5,7 @@ Run with the same Python interpreter and compatible release extensions::
     python examples/benchmark_ordered_shortlist.py \
         --main /path/to/main --candidate /path/to/candidate --output /tmp/windows
 
-Optional --lookup and --heap checkouts compare earlier implementations. The
+An optional --lookup checkout compares the window-assignment changes in #621. The
 million-event main anchor runs once to fit the budget; other cases run twice.
 A timeout is recorded as incomplete, never as a performance measurement.
 """
@@ -43,7 +43,6 @@ def main():
     parser.add_argument("--main", type=Path, required=True)
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--lookup", type=Path)
-    parser.add_argument("--heap", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     start = time.monotonic()
@@ -52,7 +51,7 @@ def main():
     script = Path(__file__).with_name("benchmark_ordered_buffer.py")
     variants = {
         label: path.resolve()
-        for label in ("main", "candidate", "lookup", "heap")
+        for label in ("main", "candidate", "lookup")
         if (path := getattr(args, label)) is not None
     }
     fingerprints = {}
@@ -87,8 +86,6 @@ def main():
     for repeat in range(2):
         for scenario, events, lag in CASES:
             labels = list(variants)
-            if scenario == "stalled" or (scenario == "moving" and lag == 0):
-                labels = [label for label in labels if label != "heap"]
             rng.shuffle(labels)
             plan.extend((scenario, events, lag, label, repeat) for label in labels)
     labels = [label for label in variants if label != "lookup"]

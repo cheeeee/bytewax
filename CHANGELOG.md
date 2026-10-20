@@ -12,7 +12,7 @@ notes on GitHub when we make a new release.__
 - Ordered window operators avoid repeatedly scanning retained events when
   none can be due, and drain timestamp-ordered backlogs from a compact
   queue. Disordered events still use stable timestamp ordering. This
-  reduces work on large backlogs without a per-event heap or dictionary;
+  reduces work on large backlogs using per-block timestamp summaries;
   notification order and the recovery snapshot format are unchanged.
   Window assignment also creates fewer temporary lists and generators.
 
