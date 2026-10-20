@@ -9,6 +9,13 @@ For help with updating to new Bytewax versions, please see the
 __Add any extra change notes here and we'll put them in the release
 notes on GitHub when we make a new release.__
 
+- Ordered window operators avoid repeatedly scanning retained events when
+  none can be due, and drain timestamp-ordered backlogs from a compact
+  queue. Disordered events still use stable timestamp ordering. This
+  reduces work on large backlogs without a per-event heap or dictionary;
+  notification order and the recovery snapshot format are unchanged.
+  Window assignment also creates fewer temporary lists and generators.
+
 - {py:obj}`~bytewax.connectors.kafka.KafkaSource` no longer blocks
   forever at startup when the brokers are unreachable. It now gives
   up fetching topic metadata after 30 seconds and fails with a
