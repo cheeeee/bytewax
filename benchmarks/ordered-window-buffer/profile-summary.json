@@ -1,0 +1,234 @@
+{
+  "lookup": {
+    "case": "buffer_moving:200000:3000:1000",
+    "scope": "action only; cProfile instrumentation changes runtime; never use these times as benchmark speedups",
+    "total_calls": 3197036,
+    "partition_calls": 201,
+    "functions": [
+      {
+        "file": "_utils.py",
+        "line": 8,
+        "function": "partition",
+        "calls": 201,
+        "primitive_calls": 201,
+        "self_seconds": 0.067228365,
+        "cumulative_seconds": 0.11585874700000001
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'append' of 'list' objects>",
+        "calls": 997000,
+        "primitive_calls": 997000,
+        "self_seconds": 0.034875423,
+        "cumulative_seconds": 0.034875423
+      },
+      {
+        "file": "windowing.py",
+        "line": 263,
+        "function": "on_item",
+        "calls": 200000,
+        "primitive_calls": 200000,
+        "self_seconds": 0.032140169,
+        "cumulative_seconds": 0.036554214
+      },
+      {
+        "file": "windowing.py",
+        "line": 1120,
+        "function": "on_batch",
+        "calls": 200,
+        "primitive_calls": 200,
+        "self_seconds": 0.031532842000000005,
+        "cumulative_seconds": 0.29726946000000004
+      },
+      {
+        "file": "windowing.py",
+        "line": 1068,
+        "function": "_handle_inserts",
+        "calls": 201,
+        "primitive_calls": 201,
+        "self_seconds": 0.029685531,
+        "cumulative_seconds": 0.092852826
+      },
+      {
+        "file": "windowing.py",
+        "line": 611,
+        "function": "intersects",
+        "calls": 200000,
+        "primitive_calls": 200000,
+        "self_seconds": 0.023402784000000003,
+        "cumulative_seconds": 0.023402784000000003
+      },
+      {
+        "file": "windowing.py",
+        "line": 1104,
+        "function": "<lambda>",
+        "calls": 797000,
+        "primitive_calls": 797000,
+        "self_seconds": 0.022404719,
+        "cumulative_seconds": 0.022404719
+      },
+      {
+        "file": "windowing.py",
+        "line": 629,
+        "function": "open_for",
+        "calls": 200000,
+        "primitive_calls": 200000,
+        "self_seconds": 0.019244525000000002,
+        "cumulative_seconds": 0.042649476000000006
+      },
+      {
+        "file": "windowing.py",
+        "line": 1709,
+        "function": "on_value",
+        "calls": 200000,
+        "primitive_calls": 200000,
+        "self_seconds": 0.01525223,
+        "cumulative_seconds": 0.020515819
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'sort' of 'list' objects>",
+        "calls": 201,
+        "primitive_calls": 201,
+        "self_seconds": 0.007839009000000001,
+        "cumulative_seconds": 0.011967917000000002
+      },
+      {
+        "file": "scaling_bench.py",
+        "line": 48,
+        "function": "<lambda>",
+        "calls": 200000,
+        "primitive_calls": 200000,
+        "self_seconds": 0.005263589,
+        "cumulative_seconds": 0.005263589
+      },
+      {
+        "file": "scaling_bench.py",
+        "line": 42,
+        "function": "<lambda>",
+        "calls": 200000,
+        "primitive_calls": 200000,
+        "self_seconds": 0.004414045,
+        "cumulative_seconds": 0.004414045
+      }
+    ]
+  },
+  "candidate": {
+    "case": "buffer_moving:200000:3000:1000",
+    "scope": "action only; cProfile instrumentation changes runtime; never use these times as benchmark speedups",
+    "total_calls": 1625759,
+    "partition_calls": 2,
+    "functions": [
+      {
+        "file": "windowing.py",
+        "line": 267,
+        "function": "on_item",
+        "calls": 200000,
+        "primitive_calls": 200000,
+        "self_seconds": 0.032336651,
+        "cumulative_seconds": 0.036696526
+      },
+      {
+        "file": "windowing.py",
+        "line": 1282,
+        "function": "on_batch",
+        "calls": 200,
+        "primitive_calls": 200,
+        "self_seconds": 0.031355480000000005,
+        "cumulative_seconds": 0.195311712
+      },
+      {
+        "file": "windowing.py",
+        "line": 1217,
+        "function": "_handle_inserts",
+        "calls": 201,
+        "primitive_calls": 201,
+        "self_seconds": 0.029400839,
+        "cumulative_seconds": 0.09166479400000001
+      },
+      {
+        "file": "windowing.py",
+        "line": 615,
+        "function": "intersects",
+        "calls": 200000,
+        "primitive_calls": 200000,
+        "self_seconds": 0.023377253,
+        "cumulative_seconds": 0.023377253
+      },
+      {
+        "file": "windowing.py",
+        "line": 633,
+        "function": "open_for",
+        "calls": 200000,
+        "primitive_calls": 200000,
+        "self_seconds": 0.018831597000000002,
+        "cumulative_seconds": 0.042212475
+      },
+      {
+        "file": "windowing.py",
+        "line": 1880,
+        "function": "on_value",
+        "calls": 200000,
+        "primitive_calls": 200000,
+        "self_seconds": 0.014877988000000002,
+        "cumulative_seconds": 0.020048605
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'append' of 'list' objects>",
+        "calls": 308328,
+        "primitive_calls": 308328,
+        "self_seconds": 0.013320515000000002,
+        "cumulative_seconds": 0.013320515000000002
+      },
+      {
+        "file": "windowing.py",
+        "line": 1090,
+        "function": "pop_due",
+        "calls": 392,
+        "primitive_calls": 392,
+        "self_seconds": 0.011646104000000001,
+        "cumulative_seconds": 0.020448123000000002
+      },
+      {
+        "file": "scaling_bench.py",
+        "line": 48,
+        "function": "<lambda>",
+        "calls": 200000,
+        "primitive_calls": 200000,
+        "self_seconds": 0.005170617000000001,
+        "cumulative_seconds": 0.005170617000000001
+      },
+      {
+        "file": "scaling_bench.py",
+        "line": 42,
+        "function": "<lambda>",
+        "calls": 200000,
+        "primitive_calls": 200000,
+        "self_seconds": 0.004359875,
+        "cumulative_seconds": 0.004359875
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'popleft' of 'collections.deque' objects>",
+        "calls": 105328,
+        "primitive_calls": 105328,
+        "self_seconds": 0.004314739000000001,
+        "cumulative_seconds": 0.004314739000000001
+      },
+      {
+        "file": "windowing.py",
+        "line": 1071,
+        "function": "extend",
+        "calls": 393,
+        "primitive_calls": 393,
+        "self_seconds": 0.0022655920000000003,
+        "cumulative_seconds": 0.002740464
+      }
+    ]
+  }
+}

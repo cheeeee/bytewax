@@ -1,0 +1,127 @@
+{
+  "elapsed_seconds": 8.325706624891609,
+  "script_sha256": "f312650ef9fe7836474ed6e3504f0f21007301c68bad06487fd66db820a36a93",
+  "candidate_head": "e39a1f3214daa4ba4c38f0e6760b5c960e6277c9",
+  "rows": [
+    {
+      "scenario": "moving",
+      "events": 1100000,
+      "lag": 3000,
+      "seconds": 0.8277188329957426,
+      "peak_rss_mib": 95.65625,
+      "digest": "44663b8c80eaeb61fc92fe62aa5b67ff82e94e09c65505676d3346180e880d80",
+      "variant": "window-before",
+      "repeat": 0
+    },
+    {
+      "scenario": "moving",
+      "events": 1100000,
+      "lag": 3000,
+      "seconds": 1.1102606249041855,
+      "peak_rss_mib": 95.53125,
+      "digest": "44663b8c80eaeb61fc92fe62aa5b67ff82e94e09c65505676d3346180e880d80",
+      "variant": "main",
+      "repeat": 0
+    },
+    {
+      "scenario": "moving",
+      "events": 1100000,
+      "lag": 3000,
+      "seconds": 0.7221674581523985,
+      "peak_rss_mib": 95.609375,
+      "digest": "44663b8c80eaeb61fc92fe62aa5b67ff82e94e09c65505676d3346180e880d80",
+      "variant": "window-buffer",
+      "repeat": 0
+    },
+    {
+      "scenario": "stalled",
+      "events": 100000,
+      "lag": 0,
+      "seconds": 0.07259137486107647,
+      "peak_rss_mib": 49.515625,
+      "digest": "2a5190a2d8c0876d9c38368311f77692a402dd57ae6ea3012ecd03abdbdb2499",
+      "variant": "window-buffer",
+      "repeat": 0
+    },
+    {
+      "scenario": "stalled",
+      "events": 100000,
+      "lag": 0,
+      "seconds": 0.26118891686201096,
+      "peak_rss_mib": 49.921875,
+      "digest": "2a5190a2d8c0876d9c38368311f77692a402dd57ae6ea3012ecd03abdbdb2499",
+      "variant": "main",
+      "repeat": 0
+    },
+    {
+      "scenario": "stalled",
+      "events": 100000,
+      "lag": 0,
+      "seconds": 0.20587050006724894,
+      "peak_rss_mib": 48.71875,
+      "digest": "2a5190a2d8c0876d9c38368311f77692a402dd57ae6ea3012ecd03abdbdb2499",
+      "variant": "window-before",
+      "repeat": 0
+    },
+    {
+      "scenario": "moving",
+      "events": 1100000,
+      "lag": 3000,
+      "seconds": 0.7958545421715826,
+      "peak_rss_mib": 95.296875,
+      "digest": "44663b8c80eaeb61fc92fe62aa5b67ff82e94e09c65505676d3346180e880d80",
+      "variant": "window-before",
+      "repeat": 1
+    },
+    {
+      "scenario": "moving",
+      "events": 1100000,
+      "lag": 3000,
+      "seconds": 0.7138301250524819,
+      "peak_rss_mib": 95.40625,
+      "digest": "44663b8c80eaeb61fc92fe62aa5b67ff82e94e09c65505676d3346180e880d80",
+      "variant": "window-buffer",
+      "repeat": 1
+    },
+    {
+      "scenario": "moving",
+      "events": 1100000,
+      "lag": 3000,
+      "seconds": 1.0818298750091344,
+      "peak_rss_mib": 95.421875,
+      "digest": "44663b8c80eaeb61fc92fe62aa5b67ff82e94e09c65505676d3346180e880d80",
+      "variant": "main",
+      "repeat": 1
+    },
+    {
+      "scenario": "stalled",
+      "events": 100000,
+      "lag": 0,
+      "seconds": 0.23617891711182892,
+      "peak_rss_mib": 48.65625,
+      "digest": "2a5190a2d8c0876d9c38368311f77692a402dd57ae6ea3012ecd03abdbdb2499",
+      "variant": "main",
+      "repeat": 1
+    },
+    {
+      "scenario": "stalled",
+      "events": 100000,
+      "lag": 0,
+      "seconds": 0.2057594161015004,
+      "peak_rss_mib": 48.65625,
+      "digest": "2a5190a2d8c0876d9c38368311f77692a402dd57ae6ea3012ecd03abdbdb2499",
+      "variant": "window-before",
+      "repeat": 1
+    },
+    {
+      "scenario": "stalled",
+      "events": 100000,
+      "lag": 0,
+      "seconds": 0.07374775013886392,
+      "peak_rss_mib": 49.4375,
+      "digest": "2a5190a2d8c0876d9c38368311f77692a402dd57ae6ea3012ecd03abdbdb2499",
+      "variant": "window-buffer",
+      "repeat": 1
+    }
+  ]
+}

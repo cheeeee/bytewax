@@ -1,0 +1,36 @@
+{
+  "python": "3.12.13 (main, Mar 25 2026, 03:16:06) [Clang 22.1.1 ]",
+  "platform": "macOS-26.7.1-arm64-arm-64bit",
+  "cpu_count": 10,
+  "load_start": [
+    3.625,
+    2.59130859375,
+    2.36279296875
+  ],
+  "budget_seconds": 55,
+  "fingerprints": {
+    "main": {
+      "head": "9b2e149d05f82360f1e51f7c44b5fa02c63df317",
+      "windowing_sha256": "671cf16917f4b7105cde9be8f70b38c0f98eb38f4177f14544bd33f6d536eebe",
+      "native_sha256": "699ce3e04e5e82ebf4f2bb80183d73b41c811bc022b57901fd6fcee311af72ab"
+    },
+    "candidate": {
+      "head": "bcf7e9a22123538b874ede378cbe2699366da183",
+      "windowing_sha256": "a64f705b71c2579a9ba35bf540f3e5068a3983400b0d923fd4260af16544c650",
+      "native_sha256": "699ce3e04e5e82ebf4f2bb80183d73b41c811bc022b57901fd6fcee311af72ab"
+    },
+    "lookup": {
+      "head": "ae599ee8e72d99df424521c033187651754e625c",
+      "windowing_sha256": "3e02cb5a4b5591f6ec07c4dbb7c20cf0cd598a0d3cef17af6ace50071e01329d",
+      "native_sha256": "699ce3e04e5e82ebf4f2bb80183d73b41c811bc022b57901fd6fcee311af72ab"
+    },
+    "heap": {
+      "head": "b61d56dd69c49796fb3a14de2d22c891616adb0f",
+      "windowing_sha256": "3f8c0a2402455aea8f4245f78a0c38502b8fda0c340eb2f8748ef423ff18697e",
+      "native_sha256": "699ce3e04e5e82ebf4f2bb80183d73b41c811bc022b57901fd6fcee311af72ab"
+    }
+  },
+  "harness_sha256": "cc3f1970c44ef2eb5c5d77bc63bc02fed3eec4813f23ba12bec8966aeda59896",
+  "workload_sha256": "9a2bbba235995633ce3cec5021b67f040575218cb082ecd4d57957033882de0e",
+  "note": "No discarded warmups; fresh process per sample. Two repeats except the million-event stalled anchor (one)."
+}

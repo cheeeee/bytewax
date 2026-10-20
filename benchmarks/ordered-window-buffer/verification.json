@@ -1,0 +1,21 @@
+{
+  "public_signatures_equal": true,
+  "public_signatures_count": 20,
+  "persisted_recovery": [
+    {
+      "from": "main",
+      "to": "window-buffer",
+      "pending_events": 5000,
+      "result": "outputs and graph IDs equal continuous main"
+    },
+    {
+      "from": "window-buffer",
+      "to": "main",
+      "pending_events": 5000,
+      "result": "outputs and graph IDs equal continuous main"
+    }
+  ],
+  "full_pytest": "301 passed, 18 skipped in 21.22s",
+  "mypy": "23 source files clean",
+  "production_source_sha256": "a64f705b71c2579a9ba35bf540f3e5068a3983400b0d923fd4260af16544c650"
+}
