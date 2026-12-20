@@ -9,6 +9,10 @@ For help with updating to new Bytewax versions, please see the
 __Add any extra change notes here and we'll put them in the release
 notes on GitHub when we make a new release.__
 
+- Add support for Python 3.13, 3.14 and 3.15. On 3.15,
+  `confluent-kafka` (used by `bytewax[kafka]`) has no pre-built wheels
+  yet, so it is built from source and needs librdkafka 2.15 or newer.
+
 ## v0.21.1
 
 - `join_window` operator now supports using stream-order via the

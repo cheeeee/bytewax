@@ -36,7 +36,7 @@ use super::TracingConfig;
 ///     `1.0`.
 ///
 /// :type sampling_ratio: float
-#[pyclass(module="bytewax.tracing", extends=TracingConfig)]
+#[pyclass(module="bytewax.tracing", extends=TracingConfig, from_py_object)]
 #[derive(Clone)]
 pub(crate) struct OtlpTracingConfig {
     #[pyo3(get)]
@@ -55,14 +55,13 @@ impl OtlpTracingConfig {
         service_name: String,
         url: Option<String>,
         sampling_ratio: f64,
-    ) -> (Self, TracingConfig) {
+    ) -> PyClassInitializer<Self> {
         let self_ = Self {
             service_name,
             url,
             sampling_ratio,
         };
-        let super_ = TracingConfig::new();
-        (self_, super_)
+        PyClassInitializer::from(TracingConfig::new()).add_subclass(self_)
     }
 }
 

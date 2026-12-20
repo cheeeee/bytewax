@@ -12,7 +12,7 @@ jobs:
   linux:
     strategy:
       matrix:
-        python-version: ['3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
         target: ['x86_64', 'aarch64', 'armv7']
     runs-on: ubuntu-24.04
     steps:
@@ -30,10 +30,24 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+          allow-prereleases: true
       - uses: astral-sh/setup-uv@v8.1.0
         with:
-          version: "0.11.11"
+          version: "0.12.23"
       - uses: extractions/setup-just@v2
+      # confluent-kafka has no cp315 wheels yet, so the build venv
+      # compiles it from source; that needs librdkafka >= 2.15, newer
+      # than Ubuntu's. Drop this once cp315 wheels are published.
+      - name: Install librdkafka
+        if: ${{ matrix.python-version == '3.15' }}
+        shell: bash
+        run: |
+          curl -fsSL https://packages.confluent.io/clients/deb/archive.key \
+            | sudo gpg --dearmor -o /usr/share/keyrings/confluent-clients.gpg
+          echo "deb [signed-by=/usr/share/keyrings/confluent-clients.gpg] https://packages.confluent.io/clients/deb $(lsb_release -cs) main" \
+            | sudo tee /etc/apt/sources.list.d/confluent-clients.list
+          sudo apt-get update
+          sudo apt-get install --yes librdkafka-dev
       - name: Prep build venv
         shell: bash
         run: |
@@ -74,7 +88,7 @@ jobs:
   macos:
     strategy:
       matrix:
-        python-version: ['3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
         target: ['x86_64', 'aarch64']
         include:
           - target: x86_64
@@ -88,10 +102,19 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+          allow-prereleases: true
       - uses: astral-sh/setup-uv@v8.1.0
         with:
-          version: "0.11.11"
+          version: "0.12.23"
       - uses: extractions/setup-just@v2
+      # See the linux job: confluent-kafka is built from source on 3.15.
+      - name: Install librdkafka
+        if: ${{ matrix.python-version == '3.15' }}
+        shell: bash
+        run: |
+          brew install librdkafka
+          echo "C_INCLUDE_PATH=$(brew --prefix librdkafka)/include" >> "$GITHUB_ENV"
+          echo "LIBRARY_PATH=$(brew --prefix librdkafka)/lib" >> "$GITHUB_ENV"
       - name: Prep build venv
         shell: bash
         run: |
@@ -127,7 +150,7 @@ jobs:
   windows:
     strategy:
       matrix:
-        python-version: ['3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
     runs-on: windows-latest
     steps:
       - uses: ilammy/msvc-dev-cmd@v1
@@ -148,15 +171,31 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+          allow-prereleases: true
       - uses: astral-sh/setup-uv@v8.1.0
         with:
-          version: "0.11.11"
+          version: "0.12.23"
       - uses: extractions/setup-just@v2
+      # See the linux job: confluent-kafka is built from source on 3.15.
+      - name: Install librdkafka
+        if: ${{ matrix.python-version == '3.15' }}
+        run: |
+          $dir = "$env:RUNNER_TEMP\librdkafka.redist"
+          Invoke-WebRequest https://www.nuget.org/api/v2/package/librdkafka.redist/2.16.0 -OutFile "$dir.zip"
+          Expand-Archive "$dir.zip" -DestinationPath $dir
+          Add-Content -Path $env:GITHUB_ENV -Value "INCLUDE=$env:INCLUDE;$dir\build\native\include"
+          Add-Content -Path $env:GITHUB_ENV -Value "LIB=$env:LIB;$dir\build\native\lib\win\x64\win-x64-Release\v142"
+          Add-Content -Path $env:GITHUB_ENV -Value "LIBRDKAFKA_DLLS=$dir\runtimes\win-x64\native"
       - name: Prep build venv
         run: |
           uv venv -p ${{ matrix.python-version }} venv/
           venv/Scripts/activate
           uv pip sync --strict requirements/build-py${{ matrix.python-version }}.txt
+      # Windows doesn't search PATH for an extension module's DLL
+      # dependencies, so put librdkafka next to confluent-kafka's.
+      - name: Bundle librdkafka DLLs
+        if: ${{ matrix.python-version == '3.15' }}
+        run: Copy-Item "$env:LIBRDKAFKA_DLLS\*.dll" venv\Lib\site-packages\confluent_kafka\
       - name: Build wheel
         uses: PyO3/maturin-action@v1
         env:
@@ -197,7 +236,7 @@ jobs:
           from pathlib import Path
           import sys
 
-          python_tags = ["cp38", "cp39", "cp310", "cp311", "cp312", "cp313", "cp314"]
+          python_tags = ["cp38", "cp39", "cp310", "cp311", "cp312", "cp313", "cp314", "cp315"]
           platform_tags = [
               "linux_x86_64",
               "linux_aarch64",

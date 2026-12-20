@@ -21,7 +21,9 @@ pub(crate) mod macros;
 ///
 /// These are re-imported elsewhere in the public `bytewax` module for
 /// use.
-#[pymodule]
+// Opt out of PyO3's default free-threading declaration: bytewax has
+// not been audited to run without the GIL.
+#[pymodule(gil_used = true)]
 #[pyo3(name = "_bytewax")]
 fn mod_bytewax(py: Python, m: &Bound<'_, PyModule>) -> PyResult<()> {
     inputs::register(py, m)?;

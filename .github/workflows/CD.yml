@@ -51,7 +51,7 @@ jobs:
       - name: Check the Version and Quantity of Wheel files
         env:
           NEEDED_VERSION: ${{steps.get-info.outputs.bytewax-version}}
-          WHEELS: 42
+          WHEELS: 48
         run: |
           cat << EOF > ./check_versions.sh
           #!/bin/bash
@@ -84,7 +84,7 @@ jobs:
           ./check_versions.sh
       - uses: astral-sh/setup-uv@v8.1.0
         with:
-          version: "0.11.11"
+          version: "0.12.23"
       - name: Publish to PyPI
         env:
           UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}
@@ -129,6 +129,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
+        # No 3.15 image until confluent-kafka ships cp315 wheels:
+        # `bytewax[kafka]` would have to build it from source against
+        # librdkafka >= 2.15, and bookworm only has 2.0.
         python-version: ['3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
     steps:
     - uses: actions/checkout@v4

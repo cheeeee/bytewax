@@ -30,7 +30,7 @@ use super::TracingConfig;
 ///     `1.0`.
 ///
 /// :type sampling_ratio: float
-#[pyclass(module="bytewax.tracing", extends=TracingConfig)]
+#[pyclass(module="bytewax.tracing", extends=TracingConfig, from_py_object)]
 #[derive(Clone)]
 pub(crate) struct JaegerConfig {
     #[pyo3(get)]
@@ -49,14 +49,13 @@ impl JaegerConfig {
         service_name: String,
         endpoint: Option<String>,
         sampling_ratio: f64,
-    ) -> (Self, TracingConfig) {
+    ) -> PyClassInitializer<Self> {
         let self_ = Self {
             service_name,
             endpoint,
             sampling_ratio,
         };
-        let super_ = TracingConfig::new();
-        (self_, super_)
+        PyClassInitializer::from(TracingConfig::new()).add_subclass(self_)
     }
 }
 

@@ -35,13 +35,15 @@ pub(crate) struct Sink(Py<PyAny>);
 /// `Clone` impl for why this is manual.
 impl Clone for Sink {
     fn clone(&self) -> Self {
-        Python::with_gil(|py| Self(self.0.clone_ref(py)))
+        Python::attach(|py| Self(self.0.clone_ref(py)))
     }
 }
 
 /// Do some eager type checking.
-impl<'py> FromPyObject<'py> for Sink {
-    fn extract_bound(ob: &Bound<'py, PyAny>) -> PyResult<Self> {
+impl<'a, 'py> FromPyObject<'a, 'py> for Sink {
+    type Error = PyErr;
+
+    fn extract(ob: Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
         let py = ob.py();
         let abc = py.import("bytewax.outputs")?.getattr("Sink")?;
         if !ob.is_instance(&abc)? {
@@ -49,7 +51,7 @@ impl<'py> FromPyObject<'py> for Sink {
                 "sink must subclass `bytewax.outputs.Sink`",
             ))
         } else {
-            Ok(Self(ob.clone().unbind()))
+            Ok(Self(ob.to_owned().unbind()))
         }
     }
 }
@@ -64,11 +66,11 @@ impl<'py> IntoPyObject<'py> for Sink {
 }
 
 impl Sink {
-    pub(crate) fn extract<'p, D>(&'p self, py: Python<'p>) -> PyResult<D>
+    pub(crate) fn extract<'py, D>(&self, py: Python<'py>) -> PyResult<D>
     where
-        D: FromPyObject<'p>,
+        D: FromPyObjectOwned<'py>,
     {
-        self.0.extract(py)
+        self.0.extract(py).map_err(Into::into)
     }
 }
 
@@ -79,13 +81,15 @@ pub(crate) struct FixedPartitionedSink(Py<PyAny>);
 /// `Clone` impl for why this is manual.
 impl Clone for FixedPartitionedSink {
     fn clone(&self) -> Self {
-        Python::with_gil(|py| Self(self.0.clone_ref(py)))
+        Python::attach(|py| Self(self.0.clone_ref(py)))
     }
 }
 
 /// Do some eager type checking.
-impl<'py> FromPyObject<'py> for FixedPartitionedSink {
-    fn extract_bound(ob: &Bound<'py, PyAny>) -> PyResult<Self> {
+impl<'a, 'py> FromPyObject<'a, 'py> for FixedPartitionedSink {
+    type Error = PyErr;
+
+    fn extract(ob: Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
         let py = ob.py();
         let abc = py
             .import("bytewax.outputs")?
@@ -95,7 +99,7 @@ impl<'py> FromPyObject<'py> for FixedPartitionedSink {
                 "fixed partitioned sink must subclass `bytewax.outputs.FixedPartitionedSink`",
             ))
         } else {
-            Ok(Self(ob.clone().unbind()))
+            Ok(Self(ob.to_owned().unbind()))
         }
     }
 }
@@ -110,7 +114,7 @@ impl FixedPartitionedSink {
         py: Python,
         step_id: &StepId,
         for_part: &StateKey,
-        resume_state: Option<PyObject>,
+        resume_state: Option<Py<PyAny>>,
     ) -> PyResult<StatefulPartition> {
         self.0
             .call_method1(
@@ -132,8 +136,10 @@ impl FixedPartitionedSink {
 struct StatefulPartition(Py<PyAny>);
 
 /// Do some eager type checking.
-impl<'py> FromPyObject<'py> for StatefulPartition {
-    fn extract_bound(ob: &Bound<'py, PyAny>) -> PyResult<Self> {
+impl<'a, 'py> FromPyObject<'a, 'py> for StatefulPartition {
+    type Error = PyErr;
+
+    fn extract(ob: Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
         let py = ob.py();
         let abc = py
             .import("bytewax.outputs")?
@@ -143,13 +149,13 @@ impl<'py> FromPyObject<'py> for StatefulPartition {
                 "stateful sink partition must subclass `bytewax.outputs.StatefulSinkPartition`",
             ))
         } else {
-            Ok(Self(ob.clone().unbind()))
+            Ok(Self(ob.to_owned().unbind()))
         }
     }
 }
 
 impl StatefulPartition {
-    fn write_batch(&self, py: Python, values: Vec<PyObject>) -> PyResult<()> {
+    fn write_batch(&self, py: Python, values: Vec<Py<PyAny>>) -> PyResult<()> {
         let _ = self
             .0
             .call_method1(py, intern!(py, "write_batch"), (values,))?;
@@ -168,9 +174,11 @@ impl StatefulPartition {
 
 impl Drop for StatefulPartition {
     fn drop(&mut self) {
-        unwrap_any!(
-            Python::with_gil(|py| self.close(py)).reraise("error closing StatefulSinkPartition")
-        );
+        // Skip closing if the interpreter is finalizing; `Python::attach`
+        // would panic.
+        if let Some(res) = Python::try_attach(|py| self.close(py)) {
+            unwrap_any!(res.reraise("error closing StatefulSinkPartition"));
+        }
     }
 }
 
@@ -192,8 +200,9 @@ impl PartitionFn<StateKey> for PartitionAssigner {
         // IO operators, we don't have access to batches. TBH probably
         // this will go away with 2PC being worked into `stateful`
         // operator in Python.
-        unwrap_any!(Python::with_gil(|py| self.part_fn(py, key))
-            .reraise("error assigning output partition"))
+        unwrap_any!(
+            Python::attach(|py| self.part_fn(py, key)).reraise("error assigning output partition")
+        )
     }
 }
 
@@ -321,7 +330,7 @@ where
                             // need to ensure that writes happen in epoch
                             // order.
                             if let Some(part_to_items) = items_inbuf.remove(epoch) {
-                                Python::with_gil(|py| {
+                                Python::attach(|py| {
                                     for (part_key, items) in part_to_items {
                                         let part = parts
                                             .entry(part_key.clone())
@@ -372,7 +381,7 @@ where
                                 let state = with_timer!(
                                     snapshot_histogram,
                                     labels,
-                                    unwrap_any!(Python::with_gil(|py| part
+                                    unwrap_any!(Python::attach(|py| part
                                         .snapshot(py)
                                         .reraise("error snapshotting StatefulSink")))
                                 );
@@ -391,7 +400,7 @@ where
                                     if worker == this_worker {
                                         match change {
                                             StateChange::Upsert(state) => {
-                                                let part = unwrap_any!(Python::with_gil(|py| {
+                                                let part = unwrap_any!(Python::attach(|py| {
                                                     sink.build_part(
                                                         py,
                                                         &step_id,
@@ -428,13 +437,15 @@ pub(crate) struct DynamicSink(Py<PyAny>);
 /// `Clone` impl for why this is manual.
 impl Clone for DynamicSink {
     fn clone(&self) -> Self {
-        Python::with_gil(|py| Self(self.0.clone_ref(py)))
+        Python::attach(|py| Self(self.0.clone_ref(py)))
     }
 }
 
 /// Do some eager type checking.
-impl<'py> FromPyObject<'py> for DynamicSink {
-    fn extract_bound(ob: &Bound<'py, PyAny>) -> PyResult<Self> {
+impl<'a, 'py> FromPyObject<'a, 'py> for DynamicSink {
+    type Error = PyErr;
+
+    fn extract(ob: Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
         let py = ob.py();
         let abc = py.import("bytewax.outputs")?.getattr("DynamicSink")?;
         if !ob.is_instance(&abc)? {
@@ -442,7 +453,7 @@ impl<'py> FromPyObject<'py> for DynamicSink {
                 "dynamic sink must subclass `bytewax.outputs.DynamicSink`",
             ))
         } else {
-            Ok(Self(ob.clone().unbind()))
+            Ok(Self(ob.to_owned().unbind()))
         }
     }
 }
@@ -465,8 +476,10 @@ impl DynamicSink {
 struct StatelessPartition(Py<PyAny>);
 
 /// Do some eager type checking.
-impl<'py> FromPyObject<'py> for StatelessPartition {
-    fn extract_bound(ob: &Bound<'py, PyAny>) -> PyResult<Self> {
+impl<'a, 'py> FromPyObject<'a, 'py> for StatelessPartition {
+    type Error = PyErr;
+
+    fn extract(ob: Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
         let py = ob.py();
         let abc = py
             .import("bytewax.outputs")?
@@ -476,13 +489,13 @@ impl<'py> FromPyObject<'py> for StatelessPartition {
                 "stateless sink partition must subclass `bytewax.outputs.StatelessSinkPartition`",
             ))
         } else {
-            Ok(Self(ob.clone().unbind()))
+            Ok(Self(ob.to_owned().unbind()))
         }
     }
 }
 
 impl StatelessPartition {
-    fn write_batch(&self, py: Python, items: Vec<PyObject>) -> PyResult<()> {
+    fn write_batch(&self, py: Python, items: Vec<Py<PyAny>>) -> PyResult<()> {
         let _ = self
             .0
             .call_method1(py, intern!(py, "write_batch"), (items,))?;
@@ -497,9 +510,14 @@ impl StatelessPartition {
 
 impl Drop for StatelessPartition {
     fn drop(&mut self) {
-        unwrap_any!(Python::with_gil(|py| self
-            .close(py)
-            .reraise("error closing StatelessSinkPartition")));
+        // Skip closing if the interpreter is finalizing; `Python::attach`
+        // would panic.
+        if let Some(res) = Python::try_attach(|py| {
+            self.close(py)
+                .reraise("error closing StatelessSinkPartition")
+        }) {
+            unwrap_any!(res);
+        }
     }
 }
 
@@ -558,7 +576,7 @@ where
 
                         let mut output_session = output.session(&cap);
 
-                        let batch: Vec<PyObject> = tmp_incoming
+                        let batch: Vec<Py<PyAny>> = tmp_incoming
                             .split_off(0)
                             .into_iter()
                             .map(|item| item.into())
@@ -567,7 +585,7 @@ where
                         with_timer!(
                             write_batch_histogram,
                             &labels,
-                            unwrap_any!(Python::with_gil(|py| sink
+                            unwrap_any!(Python::attach(|py| sink
                                 .write_batch(py, batch)
                                 .reraise("error writing output batch")))
                         );

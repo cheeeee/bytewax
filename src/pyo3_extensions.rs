@@ -6,24 +6,24 @@ use pyo3::basic::CompareOp;
 use pyo3::exceptions::PyTypeError;
 use pyo3::intern;
 use pyo3::prelude::*;
-use pyo3::sync::GILOnceCell;
+use pyo3::sync::PyOnceLock;
 use pyo3::types::PyBytes;
 use serde::ser::Error;
 use std::fmt;
 
-static PICKLE_MODULE: GILOnceCell<Py<PyModule>> = GILOnceCell::new();
+static PICKLE_MODULE: PyOnceLock<Py<PyModule>> = PyOnceLock::new();
 
 /// Represents a Python object flowing through a Timely dataflow.
 ///
 /// As soon as you need to manipulate this object, convert it into a
-/// [`PyObject`] or bind it into a [`Bound`]. This should only exist
+/// [`Py<PyAny>`] or bind it into a [`Bound`]. This should only exist
 /// within the dataflow.
 ///
 /// A newtype for [`Py`]<[`PyAny`]> so we can
 /// extend it with traits that Timely needs. See
 /// <https://github.com/Ixrec/rust-orphan-rules> for why we need a
 /// newtype and what they are.
-pub(crate) struct TdPyAny(PyObject);
+pub(crate) struct TdPyAny(Py<PyAny>);
 
 /// PyO3 0.22+ removed the global reference pool, so cloning a
 /// [`Py`] without the GIL held is no longer possible (the `py-clone`
@@ -31,7 +31,7 @@ pub(crate) struct TdPyAny(PyObject);
 /// threads outside the GIL, so explicitly acquire it.
 impl Clone for TdPyAny {
     fn clone(&self) -> Self {
-        Python::with_gil(|py| Self(self.0.clone_ref(py)))
+        Python::attach(|py| Self(self.0.clone_ref(py)))
     }
 }
 
@@ -41,14 +41,14 @@ impl TdPyAny {
     }
 }
 
-impl From<TdPyAny> for PyObject {
+impl From<TdPyAny> for Py<PyAny> {
     fn from(x: TdPyAny) -> Self {
         x.0
     }
 }
 
-impl From<PyObject> for TdPyAny {
-    fn from(x: PyObject) -> Self {
+impl From<Py<PyAny>> for TdPyAny {
+    fn from(x: Py<PyAny>) -> Self {
         Self(x)
     }
 }
@@ -62,7 +62,7 @@ impl From<Bound<'_, PyAny>> for TdPyAny {
 /// Allows you to debug print Python objects using their repr.
 impl std::fmt::Debug for TdPyAny {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        let s: PyResult<String> = Python::with_gil(|py| {
+        let s: PyResult<String> = Python::attach(|py| {
             let self_ = self.bind(py);
             let binding = self_.repr()?;
             let repr = binding.to_str()?;
@@ -95,7 +95,7 @@ impl serde::Serialize for TdPyAny {
     where
         S: serde::Serializer,
     {
-        Python::with_gil(|py| {
+        Python::attach(|py| {
             let x = self.bind(py);
             let pickle = PICKLE_MODULE
                 .get_or_try_init(py, || -> PyResult<Py<PyModule>> {
@@ -106,7 +106,7 @@ impl serde::Serialize for TdPyAny {
                 .bind(py)
                 .call_method1(intern!(py, "dumps"), (x,))
                 .map_err(S::Error::custom)?;
-            let bytes = binding.downcast::<PyBytes>().map_err(S::Error::custom)?;
+            let bytes = binding.cast::<PyBytes>().map_err(S::Error::custom)?;
             serializer
                 .serialize_bytes(bytes.as_bytes())
                 .map_err(S::Error::custom)
@@ -127,7 +127,7 @@ impl serde::de::Visitor<'_> for PickleVisitor {
     where
         E: serde::de::Error,
     {
-        let x: Result<TdPyAny, PyErr> = Python::with_gil(|py| {
+        let x: Result<TdPyAny, PyErr> = Python::attach(|py| {
             let pickle = py.import("pickle")?;
             let x = pickle
                 .call_method1(intern!(py, "loads"), (bytes,))?
@@ -150,7 +150,7 @@ impl<'de> serde::Deserialize<'de> for TdPyAny {
 /// Re-use Python's value semantics in Rust code.
 impl PartialEq for TdPyAny {
     fn eq(&self, other: &Self) -> bool {
-        Python::with_gil(|py| {
+        Python::attach(|py| {
             // Don't use Py.eq or PyAny.eq since it only checks
             // pointer identity.
             let self_ = self.bind(py);
@@ -164,12 +164,14 @@ impl PartialEq for TdPyAny {
 ///
 /// To actually call, you must [`bind`] it and use the bound interface
 /// in order to not need to have a dual `TdPyX` vs `TdBoundX`.
-pub(crate) struct TdPyCallable(PyObject);
+pub(crate) struct TdPyCallable(Py<PyAny>);
 
 /// Have PyO3 do type checking to ensure we only make from callable
 /// objects.
-impl<'py> FromPyObject<'py> for TdPyCallable {
-    fn extract_bound(ob: &Bound<'py, PyAny>) -> PyResult<Self> {
+impl<'a, 'py> FromPyObject<'a, 'py> for TdPyCallable {
+    type Error = PyErr;
+
+    fn extract(ob: Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
         if ob.is_callable() {
             let py = ob.py();
             Ok(Self(ob.as_unbound().clone_ref(py)))
@@ -186,7 +188,7 @@ impl<'py> FromPyObject<'py> for TdPyCallable {
 
 impl fmt::Debug for TdPyCallable {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let s: PyResult<String> = Python::with_gil(|py| {
+        let s: PyResult<String> = Python::attach(|py| {
             let name: String = self.0.bind(py).getattr("__name__")?.extract()?;
             Ok(name)
         });
